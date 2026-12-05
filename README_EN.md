@@ -1,0 +1,97 @@
+<div align="center">
+
+# 🍎 Panasonic Let's Note CF-SV9 Hackintosh
+
+**macOS 14.7.7 Sonoma · OpenCore 1.0.8 · SIP Enabled · Built-in Intel SST DMIC Mic Working**
+
+*Daily-driver Hackintosh EFI & full engineering notes for Panasonic Let's Note CF-SV9 (10th Gen Comet Lake-U): SIP enabled, tuned circular RMI4 touchpad, USB-C DP Alt Mode external display, S3 lid sleep, and working built-in Intel SST DMIC array microphone.*
+
+[![macOS](https://img.shields.io/badge/macOS-14.7.7%20Sonoma-000000?logo=apple&logoColor=white)](https://www.apple.com/macos/)
+[![OpenCore](https://img.shields.io/badge/OpenCore-1.0.8-2E7D32)](https://github.com/acidanthera/OpenCorePkg)
+[![SIP](https://img.shields.io/badge/SIP-Enabled-0288D1)](#)
+[![Intel SST DMIC](https://img.shields.io/badge/Built--in%20DMIC-Working%20(cAVS%201.8)-7B1FA2)](https://github.com/qqaoshi888/IntelSSTDMIC)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+[**简体中文**](README.md) · [**English**](README_EN.md) · [**Engineering Notes (ZH)**](docs/engineering-notes.md) · [**Sister Repo: CF-SV1 (11th Gen Tiger Lake)**](https://github.com/Audrey-cn/sv1-hackintosh)
+
+</div>
+
+---
+
+> [!IMPORTANT]
+> All SMBIOS identifiers (`SystemSerialNumber`, `MLB`, `SystemUUID`, `ROM`) in `EFI/OC/config.plist` are sanitized placeholders.  
+> Before booting, generate your own `MacBookPro16,3` SMBIOS using [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) and fill in `PlatformInfo -> Generic`.
+
+---
+
+## 💻 Hardware Specifications (Verified Unit)
+
+| Component | Model / Spec | Hardware ID / Notes |
+| :--- | :--- | :--- |
+| **Model / BIOS** | Panasonic Let's Note `CF-SV9` (`CFSV9-2`) | BIOS `V2.00L16` |
+| **CPU** | Intel Core i5-10310U | 10th Gen Comet Lake-U (4C/8T) |
+| **iGPU / Display** | Intel UHD Graphics · 12.1" 1920×1200 (16:10) eDP | `8086:9b41` |
+| **RAM / Storage** | 16 GB Onboard · 512 GB M.2 SATA SSD | — |
+| **Audio / Built-in Mic** | Realtek ALC295 + Intel cAVS 1.8 SST DMIC | `0x10f78369` / `8086:02c8` |
+| **Wi-Fi / Bluetooth** | Intel Wi-Fi 6 AX201 (CNVio2) | `8086:02f0` |
+| **Ethernet** | Intel Ethernet Connection I219-LM | `8086:0d4e` |
+| **Circular Touchpad** | Synaptics TM3562-003 (RMI4-over-I2C-HID) | `06CB:CDEA` (`UsagePage 0xFF00`) |
+| **USB-C / TB3** | Intel JHL7540 Titan Ridge | `8086:15e7 / 15e8 / 15e9` |
+| **SD Card Reader** | O2 Micro OZ777 | `1217:8520` |
+
+---
+
+## ✅ Hardware Support Matrix (Evidence-First)
+
+| Feature | Status | Solution | Notes |
+| :--- | :---: | :--- | :--- |
+| **iGPU Acceleration & Backlight** | ✅ Working | `WhateverGreen 1.7.1` + `SSDT-PNLF` (`_UID=0x13`) | `0900A53E` + `enable-backlight-registers-fix` |
+| **USB-C DP Alt Mode Display** | ✅ Working | `igfxonln=1 igfxagdc=0` | Disables AGDC Thunderbolt handshake blocking |
+| **Internal Speakers** | ✅ Working | `AppleALC 1.9.8` (`alcid=28`) | Clean audio output |
+| **Built-in DMIC Array Mic** | ✅ Working | Custom-built `IntelSSTDMIC` (`main @ 552b9a8`) | **`DspAlive=Yes`, `OK FW_READY`, survives S3 sleep/wake, synced input slider** |
+| **Circular Touchpad** | ✅ Working | `VoodooI2C 2.9.1` + `VoodooRMI 1.4.3` (`RMII2C`) | Tuned rim palm rejection — smooth 1-finger & 2-finger scroll |
+| **Native Wi-Fi & Bluetooth** | ✅ Working | `AirportItlwm 2.3.0` + `IntelBluetoothFirmware` | Native macOS Wi-Fi menu, **SIP stays enabled** |
+| **Gigabit Ethernet** | ✅ Working | `IntelMausi 1.0.8` | Plug and play |
+| **Battery & Lid-Close S3 Sleep** | ✅ Working | `VirtualSMC 1.3.8` + `ECEnabler 1.0.6` | Instant wake, mic stays working after wake |
+| **F-Row Media/Brightness Keys** | ✅ Working | [`Extras/karabiner.json`](Extras/karabiner.json) | `F1/F2` Brightness · `F3` Mission Control · `F4/F5/F6` Volume |
+| **Webcam, USB-A & USB-C** | ✅ Working | `USBToolBox` + `UTBDefault` | Data, PD charging, and webcam all working |
+| **SD Card Reader** | 🟡 Driver Bound | `compatible=pci14e4,16bc` → native `AppleSDXC 3.5.2` | `AppleSDXCSlot@1` active in `ioreg`; physical SD card R/W untested |
+| **HDMI Output** | 🟡 Configured | `0900A53E` native 3-pipe framebuffer | Physical HDMI cable untested (add `connector-type=00080000` if audio/tint issue) |
+| **AirDrop / Handoff** | ❌ HW Limit | Intel AX201 CNVio2 limitation | Use open-source [**LocalSend**](https://localsend.org/) instead |
+| **TB3 Pure PCIe Tunneling** | ❌ Out of Scope | JHL7540 eGPU / TB3 PCIe hotplug | USB-C display, USB data, and PD charging all work natively |
+| **VGA Port** | ❌ Untested | Onboard `DP-to-VGA` bridge | macOS dropped native VGA; use a USB-C-to-VGA adapter |
+
+---
+
+## 🚀 Quick Start
+
+1. **Generate SMBIOS**: Use [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) to generate a `MacBookPro16,3` serial and update `EFI/OC/config.plist` (`PlatformInfo -> Generic`).
+2. **Disable Secure Boot** in BIOS and boot OpenCore 1.0.8 into **macOS 14.7.7 Sonoma**.
+3. **Apply Hackintosh Sleep Hardening** (run once in macOS Terminal):
+   ```bash
+   sudo pmset -a hibernatemode 0 standby 0 autopoweroff 0 powernap 0 proximitywake 0 tcpkeepalive 0
+   ```
+4. **Enable F-Row Shortcuts** (optional):
+   - Install [Karabiner-Elements](https://karabiner-elements.pqrs.org/) (`15.3.0` tested).
+   - Copy [`Extras/karabiner.json`](Extras/karabiner.json) to `~/.config/karabiner/karabiner.json`.
+   - Enable `Fumihiko Takayama` (`Karabiner-Elements Privileged Daemons`) in **System Settings → General → Login Items** and grant **Input Monitoring** to `karabiner_grabber`.
+
+---
+
+## 🔍 Key Engineering Highlights
+
+Full step-by-step diagnostics, dead ends, and root-cause analyses are documented in [`docs/engineering-notes.md`](docs/engineering-notes.md):
+- **Why `IntelSSTDMIC v1.0.4` stayed silent**: `AppleALC layout-id=28` exposes `AppleHDAEngineInput` with `IOAudioEngineDescription = "DevShortNameIn"` + `"InternalMic"`, while the `v1.0.4` release binary only matched `"DevShortNameIMic"`. Building from upstream `main` (`552b9a8`) unlocked `DevShortNameIn` matching, input gain slider sync, soft-knee limiting, and post-sleep DSP re-arming.
+- **Why `VoodooI2CHID` failed on the circular touchpad**: Synaptics `TM3562-003` (`06CB:CDEA`) uses RMI4-over-I2C-HID (`UsagePage 0xFF00`), requiring `VoodooRMI` (`RMII2C.kext`) + balanced circular-rim palm rejection (`PalmRejectionWidth=12, PalmRejectionHeight=35, MinYDiffThumbDetection=300`).
+- **Critical Panic Avoidances**: Never add `enable-dpcd-max-link-rate-fix` (boot kernel panic on the 1920×1200 eDP panel) or `-vi2c-force-polling` (unnecessary and breaks boot; native GPIO interrupts via `SSDT-GPI0` work cleanly).
+
+---
+
+## 🙏 Credits
+
+- [Acidanthera](https://github.com/acidanthera) (`OpenCorePkg`, `Lilu`, `VirtualSMC`, `WhateverGreen`, `AppleALC`, `IntelMausi`, `VoodooPS2`, `VoodooInput`)
+- [qqaoshi888/IntelSSTDMIC](https://github.com/qqaoshi888/IntelSSTDMIC)
+- [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) & [VoodooRMI](https://github.com/VoodooSMBus/VoodooRMI)
+- [OpenIntelWireless](https://github.com/OpenIntelWireless) (`AirportItlwm`, `IntelBluetoothFirmware`)
+- [1Revenger1/ECEnabler](https://github.com/1Revenger1/ECEnabler) & [USBToolBox](https://github.com/USBToolBox)
+- [pqrs-org/Karabiner-Elements](https://github.com/pqrs-org/Karabiner-Elements)

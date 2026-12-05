@@ -1,0 +1,129 @@
+<div align="center">
+
+# 🍎 Panasonic Let's Note CF-SV9 Hackintosh
+
+**macOS 14.7.7 Sonoma · OpenCore 1.0.8 · SIP Enabled · Built-in Intel SST DMIC Mic Working**
+
+*松下 Let's Note CF-SV9 黑苹果日用完全体：开启 SIP · 圆形触摸板防误触调优 · Type-C 一线通外接屏 · 内置阵列麦克风（Intel SST DMIC）睡眠唤醒全通*
+
+[![macOS](https://img.shields.io/badge/macOS-14.7.7%20Sonoma-000000?logo=apple&logoColor=white)](https://www.apple.com/macos/)
+[![OpenCore](https://img.shields.io/badge/OpenCore-1.0.8-2E7D32)](https://github.com/acidanthera/OpenCorePkg)
+[![SIP](https://img.shields.io/badge/SIP-Enabled-0288D1)](#)
+[![Intel SST DMIC](https://img.shields.io/badge/Built--in%20DMIC-Working%20(cAVS%201.8)-7B1FA2)](https://github.com/qqaoshi888/IntelSSTDMIC)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+[**简体中文**](README.md) · [**English**](README_EN.md) · [**完整排错与工程推论笔记**](docs/engineering-notes.md) · [**姐妹仓：CF-SV1 (11代 Tiger Lake)**](https://github.com/Audrey-cn/sv1-hackintosh)
+
+</div>
+
+---
+
+> [!IMPORTANT]
+> 本仓库 `EFI/OC/config.plist` 中的 **SMBIOS 三码（`SystemSerialNumber`、`MLB`、`SystemUUID`、`ROM`）已全部脱敏置空**。  
+> 装机前请务必使用 [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) 生成属于你自己的 `MacBookPro16,3` 三码并填入 `PlatformInfo -> Generic`。
+
+---
+
+## 💻 硬件配置（实测基准机）
+
+| 模块 | 规格 | 硬件 ID / 备注 |
+| :--- | :--- | :--- |
+| **机型 / BIOS** | Panasonic Let's Note `CF-SV9` (`CFSV9-2`) | BIOS `V2.00L16` |
+| **处理器** | Intel Core i5-10310U | 10 代 Comet Lake-U（4 核 8 线程） |
+| **核显 / 屏幕** | Intel UHD Graphics · 12.1" 1920×1200 (16:10) eDP | `8086:9b41` |
+| **内存 / 存储** | 16 GB 板载内存 · 512 GB M.2 SATA SSD | — |
+| **声卡 / 内置麦** | Realtek ALC295 + Intel cAVS 1.8 SST DMIC | `0x10f78369` / `8086:02c8` |
+| **无线 / 蓝牙** | Intel Wi-Fi 6 AX201 (CNVio2) | `8086:02f0` |
+| **有线网卡** | Intel Ethernet Connection I219-LM | `8086:0d4e` |
+| **圆形触摸板** | Synaptics TM3562-003 (I2C-HID / RMI4) | `06CB:CDEA`（`UsagePage 0xFF00`） |
+| **Type-C / 雷电 3** | Intel JHL7540 Titan Ridge | `8086:15e7 / 15e8 / 15e9` |
+| **SD 读卡器** | O2 Micro OZ777 | `1217:8520` |
+
+---
+
+## ✅ 硬件支持状态（证据优先 · 实测分级）
+
+| 功能项 | 状态 | 驱动 / 关键方案 | 备注 |
+| :--- | :---: | :--- | :--- |
+| **核显硬解 & 内屏亮度** | ✅ 实测完美 | `WhateverGreen 1.7.1` + `SSDT-PNLF` (`_UID=0x13`) | `0900A53E` + `enable-backlight-registers-fix` |
+| **Type-C 一线通外接屏** | ✅ 实测完美 | `igfxonln=1 igfxagdc=0` | 解除 AGDC 雷电握手拦截，即插即亮 |
+| **扬声器输出** | ✅ 实测完美 | `AppleALC 1.9.8` (`alcid=28`) | 内置扬声器正常 |
+| **内置阵列麦克风 (DMIC)** | ✅ 实测完美 | 自编译 `IntelSSTDMIC` (`main @ 552b9a8`) | **`DspAlive=Yes`, `OK FW_READY`，合盖唤醒后仍正常，输入滑块同步** |
+| **圆形触摸板** | ✅ 实测完美 | `VoodooI2C 2.9.1` + `VoodooRMI 1.4.3` (`RMII2C`) | 单指防抖 + 双指流畅滚动（已调优圆盘边缘防误触） |
+| **原生 Wi-Fi & 蓝牙** | ✅ 实测完美 | `AirportItlwm 2.3.0` + `IntelBluetoothFirmware` | 系统原生 Wi-Fi 菜单栏，**无需关闭 SIP** |
+| **有线千兆网口** | ✅ 实测完美 | `IntelMausi 1.0.8` | 即插即用 |
+| **电池管理 & 合盖睡眠** | ✅ 实测完美 | `VirtualSMC 1.3.8` + `ECEnabler 1.0.6` | 合盖 S3 睡眠秒醒（含唤醒后麦克风重武装） |
+| **F 排亮度/调度/音量键** | ✅ 实测完美 | [`Extras/karabiner.json`](Extras/karabiner.json) | `F1/F2` 亮度 · `F3` 调度中心 · `F4/F5/F6` 音量 |
+| **摄像头 & USB-A / Type-C** | ✅ 实测完美 | `USBToolBox` + `UTBDefault` | 供电、数据、摄像头均正常 |
+| **SD 卡读卡器** | 🟡 驱动已挂 | `compatible=pci14e4,16bc` → 原生 `AppleSDXC 3.5.2` | `ioreg` 已注册 `AppleSDXCSlot@1`，待实插 SD 卡复核 |
+| **HDMI 视频输出** | 🟡 管线就绪 | `0900A53E` 默认三管线已含 HDMI | 尚未接物理 HDMI 线实测（若无声补 `connector-type=00080000`） |
+| **AirDrop / 隔空投送** | ❌ 硬件边界 | Intel AX201 CNVio2 协议限制 | 推荐全平台开源替代 [**LocalSend**](https://localsend.org/) |
+| **雷电 3 纯 PCIe 隧道** | ❌ 未折腾 | JHL7540 eGPU / 雷电阵列热插拔 | Type-C 视频 / USB / PD 充电均已满血，纯 PCIe 隧道未做 |
+| **VGA 老模拟口** | ❌ 未实测 | 板载 `DP-to-VGA` 转换芯片 | macOS 已淘汰原生 VGA，推荐 Type-C 转 VGA 线 |
+
+---
+
+## 🚀 快速使用指南
+
+### 1. 准备 EFI 与生成三码
+1. 从 [Releases](https://github.com/Audrey-cn/cf-sv9-hackintosh/releases) 下载压缩包或直接克隆本仓库。
+2. 用 [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) 生成 `MacBookPro16,3` 的三码，填入 `EFI/OC/config.plist` → `PlatformInfo -> Generic`（`MLB`、`ROM`、`SystemSerialNumber`、`SystemUUID`）。
+3. 将 `EFI/` 放入你的 ESP 分区（FAT32），在 BIOS 中关闭 Secure Boot，即可引导 **macOS 14.7.7 Sonoma**。
+
+### 2. 睡眠电源加固（装好系统后执行一次）
+```bash
+sudo pmset -a hibernatemode 0 standby 0 autopoweroff 0 powernap 0 proximitywake 0 tcpkeepalive 0
+```
+
+### 3. 配置松下 F 排快捷键（亮度 / 调度中心 / 音量）
+1. 安装 [Karabiner-Elements](https://karabiner-elements.pqrs.org/)（实测 `15.3.0`）。
+2. 复制本仓库的 [`Extras/karabiner.json`](Extras/karabiner.json) 到 `~/.config/karabiner/karabiner.json`。
+3. 打开 **系统设置 → 通用 → 登录项 → 允许在后台**，开启 `Fumihiko Takayama`（`Karabiner-Elements Privileged Daemons`），并在 **隐私与安全性 → 输入监控** 中勾选 `karabiner_grabber`。
+4. 无需重启即可使用：`F1/F2` 调亮度、`F3` 调度中心、`F4/F5/F6` 静音与音量。
+
+---
+
+## 📂 仓库结构
+
+```text
+cf-sv9-hackintosh/
+├── EFI/
+│   ├── BOOT/BOOTx64.efi
+│   └── OC/
+│       ├── ACPI/                  # 6 个定制 SSDT（PLUG / EC-USBX / PNLF / XOSI / PMC / GPI0）
+│       ├── Drivers/               # OpenRuntime / OpenHfsPlus / ResetNvramEntry
+│       ├── Kexts/                 # 完整精简驱动集（含自编译 IntelSSTDMIC main@552b9a8）
+│       └── config.plist           # OpenCore 1.0.8 配置（三码已脱敏）
+├── Extras/
+│   └── karabiner.json             # F1~F6 苹果原生亮度/调度中心/音量键映射
+├── docs/
+│   └── engineering-notes.md       # 完整排错、踩坑与攻关推论过程（强烈推荐开发者阅读）
+├── README.md
+├── README_EN.md
+└── LICENSE
+```
+
+---
+
+## 🧠 核心技术亮点（详见 [工程推论笔记](docs/engineering-notes.md)）
+
+- **内置阵列麦（Intel SST DMIC）死磕闭环**：定位到 `IntelSSTDMIC v1.0.4` 发布版仅匹配 `"DevShortNameIMic"` 而跳过松下 `AppleALC layout-id=28` 上报的 `"DevShortNameIn"` + `"InternalMic"`；拉取上游 `main (552b9a8)` 自编译后，Comet Lake `cAVS 1.8` DSP 一次点亮，且合盖睡眠唤醒后依然稳定收音。
+- **圆形触摸板防抖调优**：确认松下 `Synaptics TM3562-003` 走的是 **RMI4-over-I2C-HID (`0xFF00`)** 而非标准 PTP (`0x0D`)，切到 `VoodooRMI` 并针对圆盘边框电容特性平衡防误触参数（`PalmRejectionWidth=12, PalmRejectionHeight=35, MinYDiffThumbDetection=300`），彻底消除单指光标抖动与双指失灵。
+- **避坑记录公开**：完整记录了会导致 1920×1200 eDP 面板必现内核崩溃的 `enable-dpcd-max-link-rate-fix`、导致启动异常的 `-vi2c-force-polling`，以及让 Type-C 外接屏瞬间起死回生的 `igfxagdc=0`。
+
+---
+
+## 🙏 致谢上游项目
+
+- [Acidanthera](https://github.com/acidanthera) — `OpenCorePkg`、`Lilu`、`VirtualSMC`、`WhateverGreen`、`AppleALC`、`IntelMausi`、`VoodooPS2`、`VoodooInput`
+- [qqaoshi888/IntelSSTDMIC](https://github.com/qqaoshi888/IntelSSTDMIC) — 让 Intel cAVS SST 内置阵列麦克风在 macOS 成为现实的核心驱动
+- [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) & [VoodooRMI](https://github.com/VoodooSMBus/VoodooRMI) — 松下圆形 RMI4 触摸板的底层支持
+- [OpenIntelWireless](https://github.com/OpenIntelWireless) — `AirportItlwm` & `IntelBluetoothFirmware`
+- [1Revenger1/ECEnabler](https://github.com/1Revenger1/ECEnabler) & [USBToolBox](https://github.com/USBToolBox)
+- [pqrs-org/Karabiner-Elements](https://github.com/pqrs-org/Karabiner-Elements)
+
+---
+
+<div align="center">
+  <sub>欢迎 Fork、提 Issue 交流或提交 PR（尤其欢迎补充 HDMI / SD 卡槽实测反馈与 macOS 15 Sequoia 适配报告）✨</sub>
+</div>
