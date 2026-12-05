@@ -56,7 +56,7 @@
 | **F 排亮度/调度/音量键** | ✅ 实测完美 | [`Extras/karabiner.json`](Extras/karabiner.json) | `F1/F2` 亮度 · `F3` 调度中心 · `F4/F5/F6` 音量 |
 | **摄像头 & USB-A / Type-C** | ✅ 实测完美 | `USBToolBox` + `UTBDefault` | 供电、数据、摄像头均正常 |
 | **SD 卡读卡器** | 🟡 驱动已挂 | `compatible=pci14e4,16bc` → 原生 `AppleSDXC 3.5.2` | `ioreg` 已注册 `AppleSDXCSlot@1`，待实插 SD 卡复核 |
-| **HDMI 视频输出** | 🟡 管线就绪 | `0900A53E` 默认三管线已含 HDMI | 尚未接物理 HDMI 线实测（若无声补 `connector-type=00080000`） |
+| **HDMI 视频输出** | ✅ 实测通过 | `framebuffer-con2-enable=01000000` + `con2-type=00080000` | 修复默认 `DP(00040000)` 导致的握手慢问题，原生 HDMI 输出 |
 | **AirDrop / 隔空投送** | ❌ 硬件边界 | Intel AX201 CNVio2 协议限制 | 推荐全平台开源替代 [**LocalSend**](https://localsend.org/) |
 | **雷电 3 纯 PCIe 隧道** | ❌ 未折腾 | JHL7540 eGPU / 雷电阵列热插拔 | Type-C 视频 / USB / PD 充电均已满血，纯 PCIe 隧道未做 |
 | **VGA 老模拟口** | ❌ 未实测 | 板载 `DP-to-VGA` 转换芯片 | macOS 已淘汰原生 VGA，推荐 Type-C 转 VGA 线 |
