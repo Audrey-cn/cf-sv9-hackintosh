@@ -56,7 +56,7 @@
 | **F 排亮度/调度/音量键** | ✅ 实测完美 | [`Extras/karabiner.json`](Extras/karabiner.json) | `F1/F2` 亮度 · `F3` 调度中心 · `F4/F5/F6` 音量 |
 | **摄像头 & USB-A / Type-C** | ✅ 实测完美 | `USBToolBox` + `UTBDefault` | 供电、数据、摄像头均正常 |
 | **SD 卡读卡器** | 🟡 驱动已挂 | `compatible=pci14e4,16bc` → 原生 `AppleSDXC 3.5.2` | `ioreg` 已注册 `AppleSDXCSlot@1`，待实插 SD 卡复核 |
-| **HDMI 视频输出** | ✅ 实测通过 | `0900A53E` 默认 `con2 = DP (00040000)`（切勿改成 `00080000`） | 经由板载 DP→HDMI 转换芯片，热插拔握手略慢但可正常输出（改 `00080000` 会黑屏） |
+| **HDMI 视频输出** | ✅ 实测通过 | `0900A53E` 默认 `con2 = DP (00040000)` | 板载 MegaChips `MCDP2900` 芯片：冷启动插线需合盖休眠 3 秒唤醒后热插即清晰（支持解锁 BIOS 64 MB DVMT 消除 `Pipe Underrun`，详见工程笔记） |
 | **AirDrop / 隔空投送** | ❌ 硬件边界 | Intel AX201 CNVio2 协议限制 | 推荐全平台开源替代 [**LocalSend**](https://localsend.org/) |
 | **雷电 3 纯 PCIe 隧道** | ❌ 未折腾 | JHL7540 eGPU / 雷电阵列热插拔 | Type-C 视频 / USB / PD 充电均已满血，纯 PCIe 隧道未做 |
 | **VGA 老模拟口** | ❌ 未实测 | 板载 `DP-to-VGA` 转换芯片 | macOS 已淘汰原生 VGA，推荐 Type-C 转 VGA 线 |

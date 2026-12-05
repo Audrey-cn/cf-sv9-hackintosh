@@ -56,7 +56,7 @@
 | **F-Row Media/Brightness Keys** | ✅ Working | [`Extras/karabiner.json`](Extras/karabiner.json) | `F1/F2` Brightness · `F3` Mission Control · `F4/F5/F6` Volume |
 | **Webcam, USB-A & USB-C** | ✅ Working | `USBToolBox` + `UTBDefault` | Data, PD charging, and webcam all working |
 | **SD Card Reader** | 🟡 Driver Bound | `compatible=pci14e4,16bc` → native `AppleSDXC 3.5.2` | `AppleSDXCSlot@1` active in `ioreg`; physical SD card R/W untested |
-| **HDMI Output** | ✅ Working | Keep `0900A53E` native `con2 = DP (00040000)` (do NOT set `00080000`) | Wired through onboard DP-to-HDMI bridge/LSPCON; slow initial handshake, setting `00080000` causes Pipe Underrun black screen |
+| **HDMI Output** | ✅ Working | Keep `0900A53E` native `con2 = DP (00040000)` | Onboard MegaChips `MCDP2900` DP 1.4→HDMI 2.0 bridge: hotplug after 3s S3 lid sleep works cleanly at all resolutions (BIOS 64 MB DVMT `SaSetup:0xF5=0x02` eliminates `Pipe Underrun`) |
 | **AirDrop / Handoff** | ❌ HW Limit | Intel AX201 CNVio2 limitation | Use open-source [**LocalSend**](https://localsend.org/) instead |
 | **TB3 Pure PCIe Tunneling** | ❌ Out of Scope | JHL7540 eGPU / TB3 PCIe hotplug | USB-C display, USB data, and PD charging all work natively |
 | **VGA Port** | ❌ Untested | Onboard `DP-to-VGA` bridge | macOS dropped native VGA; use a USB-C-to-VGA adapter |
