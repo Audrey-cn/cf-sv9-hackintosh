@@ -15,10 +15,18 @@
 - **推论**：CF-SV9 的 Type-C 口经由 Intel JHL7540 Titan Ridge 雷电控制器输出 DP 信号；macOS 的 Apple AGDC（Apple Graphics Device Control）会对非白果雷电/DP 链路执行握手校验，导致输出被静默拦截。
 - **最终解**：在 `boot-args` 中加入 **`igfxonln=1 igfxagdc=0`**（配合 `0900A53E` 原生 CFL DP busid），重启后 Type-C 一线通便携屏瞬间点亮，支持热插拔与扩展/镜像显示。
 
-### 1.3 HDMI 实测避坑：切勿把 `con2-type` 改成 `00080000`
-- **现象**：插上物理 HDMI 显示器后，在默认 `0900A53E`（`con2 = 00040000` DP）下握手稍慢但可正常点亮 `1920×1200` 画面。
-- **反例验证**：曾尝试给 `con2` 强制设置 `framebuffer-con2-type = 00080000`（原生 HDMI TMDS），结果 `ioreg` 虽仍读到 EDID（`Online: Yes`），但内核日志出现 **`[IGFB][ERROR] Display Pipe Underrun occurred on pipe(s) B`**，物理屏幕完全黑屏。
-- **根因结论**：CF-SV9（10 代 Comet Lake）的 HDMI 2.0 口经由板载 **DP-to-HDMI / LSPCON 转换芯片** 连接至 `con2`，必须保持 `0900A53E` 原生 **`00040000`（DP）**，切勿强制改为 `00080000`。
+### 1.3 HDMI 底层芯片透视（MegaChips `MCDP2900`）与 BIOS 64 MB DVMT 解锁
+- **硬件拓扑实锤（Linux `i915_display_info` + PCI `00:02.0 @ 0x50`）**：
+  1. 松下 CF-SV9 的 HDMI 2.0 口背后是挂在 `DDI C / DP-2`（`con2`）上的 **MegaChips `MCDP2900`（DP 1.4 → HDMI 2.0 主动协议转换芯片）**，核显必须发送原生 **`00040000`（DP）** 信号（强行改为 `00080000` 会黑屏/花屏）。
+  2. 松下原厂 BIOS（`V2.00L16`）默认将 **DVMT Pre-Allocated 锁死在 32 MB**（PCI `00:02.0 @ 0x50` `GMS = 0x01`），未解锁前必须在 `config.plist` 中保留 `framebuffer-stolenmem = 19 MB / fbmem = 9 MB` 才能启动（本仓库公开 EFI 默认保留该安全补丁，确保新手开箱必亮）。
+- **BIOS 64 MB DVMT 精确解锁偏移（实测通过，不刷写 BIOS 芯片）**：
+  - 从松下官方 `BIOS_SV9_V200L27.exe` 提取 AMI Aptio V IFR 确认：
+    - VarStore: **`SaSetup`**（GUID `72C5E28C-7783-43A1-8767-FAD73FCCAFA4`，Size `0x21B`）
+    - `0xF5` = `DVMT Pre-Allocated`（默认 `0x01` = 32M，改为 **`0x02` = 64M**）
+    - `0xF6` = `DVMT Total Gfx Mem`（默认 `0x03` = MAX，可用于写前双字节校验）
+  - 使用 `setup_var.efi (v0.3.1)` 在 `OpenShell` 中校验并写入 `SaSetup:0xF5=0x02` 后，可移除 `stolenmem/fbmem` 限速补丁，内核 `Display Pipe Underrun` 直接从 15 次降为 **0 次**。
+- **HDMI 使用要点**：
+  - 冷启动时若已插着 HDMI 线，`MCDP2900` 会停留在 BIOS GOP 异常状态；**合盖休眠 3 秒唤醒后再插 HDMI**（或进桌面后再热插）即可让 `MCDP2900` 复位并瞬间清晰输出，所有分辨率稳定无 `Underrun`。日常更推荐直接使用已 100% 满血的 **Type-C 一线通**。
 
 ---
 
