@@ -1,17 +1,23 @@
 {
-  "global": { "show_in_menu_bar": true },
-  "profiles": [
-    {
-      "name": "CF-SV9 Panasonic F-Keys",
-      "selected": true,
-      "simple_modifications": [
-        { "from": { "key_code": "f1" }, "to": [{ "apple_vendor_keyboard_key_code": "brightness_down" }] },
-        { "from": { "key_code": "f2" }, "to": [{ "apple_vendor_keyboard_key_code": "brightness_up" }] },
-        { "from": { "key_code": "f3" }, "to": [{ "apple_vendor_keyboard_key_code": "mission_control" }] },
-        { "from": { "key_code": "f4" }, "to": [{ "consumer_key_code": "mute" }] },
-        { "from": { "key_code": "f5" }, "to": [{ "consumer_key_code": "volume_decrement" }] },
-        { "from": { "key_code": "f6" }, "to": [{ "consumer_key_code": "volume_increment" }] }
-      ]
-    }
-  ]
+    "profiles": [
+        {
+            "name": "CF-SV9 Panasonic F-Keys",
+            "selected": true,
+            "simple_modifications": [
+                {
+                    "from": { "key_code": "f1" },
+                    "to": [{ "apple_vendor_keyboard_key_code": "brightness_down" }]
+                },
+                {
+                    "from": { "key_code": "f2" },
+                    "to": [{ "apple_vendor_keyboard_key_code": "brightness_up" }]
+                },
+                {
+                    "from": { "key_code": "f3" },
+                    "to": [{ "apple_vendor_keyboard_key_code": "mission_control" }]
+                }
+            ],
+            "virtual_hid_keyboard": { "keyboard_type_v2": "ansi" }
+        }
+    ]
 }
