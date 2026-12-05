@@ -15,15 +15,10 @@
 - **推论**：CF-SV9 的 Type-C 口经由 Intel JHL7540 Titan Ridge 雷电控制器输出 DP 信号；macOS 的 Apple AGDC（Apple Graphics Device Control）会对非白果雷电/DP 链路执行握手校验，导致输出被静默拦截。
 - **最终解**：在 `boot-args` 中加入 **`igfxonln=1 igfxagdc=0`**（配合 `0900A53E` 原生 CFL DP busid），重启后 Type-C 一线通便携屏瞬间点亮，支持热插拔与扩展/镜像显示。
 
-### 1.3 HDMI 握手极慢问题修复（`con2-type = 00080000`）
-- **现象**：插上物理 HDMI 显示器后，虽然最终能识别为 `1920×1200` 显示器，但握手耗时很长才出画面。
-- **取证**：插着 HDMI 线查 `ioreg -r -c AppleIntelFramebuffer -l`，确认 HDMI 实际落在 **`AppleIntelFramebuffer@2`（`con2`）**，但其默认 `connector-type` 是 `<00040000>`（DisplayPort），导致 macOS 先做 DP 链路训练超时后才回退到 HDMI/TMDS。
-- **修复**：在 `DeviceProperties -> PciRoot(0x0)/Pci(0x2,0x0)` 补充：
-  ```text
-  framebuffer-con2-enable = 01000000
-  framebuffer-con2-type   = 00080000
-  ```
-  把 `con2` 显式声明为原生 HDMI，同时消除握手延迟并开启原生 HDMI 音频通道。
+### 1.3 HDMI 实测避坑：切勿把 `con2-type` 改成 `00080000`
+- **现象**：插上物理 HDMI 显示器后，在默认 `0900A53E`（`con2 = 00040000` DP）下握手稍慢但可正常点亮 `1920×1200` 画面。
+- **反例验证**：曾尝试给 `con2` 强制设置 `framebuffer-con2-type = 00080000`（原生 HDMI TMDS），结果 `ioreg` 虽仍读到 EDID（`Online: Yes`），但内核日志出现 **`[IGFB][ERROR] Display Pipe Underrun occurred on pipe(s) B`**，物理屏幕完全黑屏。
+- **根因结论**：CF-SV9（10 代 Comet Lake）的 HDMI 2.0 口经由板载 **DP-to-HDMI / LSPCON 转换芯片** 连接至 `con2`，必须保持 `0900A53E` 原生 **`00040000`（DP）**，切勿强制改为 `00080000`。
 
 ---
 
