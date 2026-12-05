@@ -67,6 +67,7 @@
 
 1. **Generate SMBIOS**: Use [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) to generate a `MacBookPro16,3` serial and update `EFI/OC/config.plist` (`PlatformInfo -> Generic`).
 2. **Disable Secure Boot** in BIOS and boot OpenCore 1.0.8 into **macOS 14.7.7 Sonoma**.
+   - **macOS 15 Sequoia Note**: All other kexts (including custom-built `IntelSSTDMIC`, `VoodooRMI`, `WhateverGreen`, `AppleALC`) work natively on macOS 15; simply replace `AirportItlwm.kext` with **`AirportItlwm-Sequoia v2.4.0-alpha`** from [`laobamac/itlwm`](https://github.com/laobamac/itlwm) to keep **native macOS Wi-Fi with SIP enabled** (no OCLP root patches or `HeliPort` needed).
 3. **Apply Hackintosh Sleep Hardening** (run once in macOS Terminal):
    ```bash
    sudo pmset -a hibernatemode 0 standby 0 autopoweroff 0 powernap 0 proximitywake 0 tcpkeepalive 0

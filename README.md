@@ -69,6 +69,7 @@
 1. 从 [Releases](https://github.com/Audrey-cn/cf-sv9-hackintosh/releases) 下载压缩包或直接克隆本仓库。
 2. 用 [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) 生成 `MacBookPro16,3` 的三码，填入 `EFI/OC/config.plist` → `PlatformInfo -> Generic`（`MLB`、`ROM`、`SystemSerialNumber`、`SystemUUID`）。
 3. 将 `EFI/` 放入你的 ESP 分区（FAT32），在 BIOS 中关闭 Secure Boot，即可引导 **macOS 14.7.7 Sonoma**。
+   - **升级 / 安装 macOS 15 Sequoia 提示**：其余全部驱动（含自编译 `IntelSSTDMIC`、触摸板、Type-C/HDMI、睡眠）均原生兼容 macOS 15；只需把 `EFI/OC/Kexts/AirportItlwm.kext` 替换为上游 [`laobamac/itlwm`](https://github.com/laobamac/itlwm) 的 **`AirportItlwm-Sequoia v2.4.0-alpha`**，即可继续在 **SIP 开启** 下使用**原生系统 Wi-Fi**（无需 OCLP 根补丁，也无需第三方 `HeliPort`）。
 
 ### 2. 睡眠电源加固（装好系统后执行一次）
 ```bash
