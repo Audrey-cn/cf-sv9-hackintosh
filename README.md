@@ -52,7 +52,7 @@
 | **圆形触摸板** | ✅ 实测完美 | `VoodooI2C 2.9.1` + `VoodooRMI 1.4.3` (`RMII2C`) | 单指防抖 + 双指流畅滚动（已调优圆盘边缘防误触） |
 | **原生 Wi-Fi & 蓝牙** | ✅ 实测完美 | `AirportItlwm 2.3.0` + `IntelBluetoothFirmware` | 系统原生 Wi-Fi 菜单栏，**无需关闭 SIP** |
 | **有线千兆网口** | ✅ 实测完美 | `IntelMausi 1.0.8` | 即插即用 |
-| **电池管理 & 合盖睡眠** | ✅ 实测完美 | `VirtualSMC 1.3.8` + `ECEnabler 1.0.6` | 合盖 S3 睡眠秒醒（含唤醒后麦克风重武装） |
+| **电池管理 & 待机睡眠** | 🟡 仅 S0 息屏 | `VirtualSMC 1.3.8` + `ECEnabler 1.0.6` | 松下 CF-SV9 为纯 S0ix 固件（BIOS ROM 无 `_S3`/`S3Resume`），macOS 仅支持 S0 息屏待机（6h 约掉 20%）；过夜建议关机或后续探索 S4（`_S4` 原生存在） |
 | **F 排亮度/调度/音量键** | ✅ 实测完美 | [`Extras/karabiner.json`](Extras/karabiner.json) | `F1/F2` 亮度 · `F3` 调度中心 · `F4/F5/F6` 音量 |
 | **摄像头 & USB-A / Type-C** | ✅ 实测完美 | `USBToolBox` + `UTBDefault` | 供电、数据、摄像头均正常 |
 | **SD 卡读卡器** | 🟡 驱动已挂 | `compatible=pci14e4,16bc` → 原生 `AppleSDXC 3.5.2` | `ioreg` 已注册 `AppleSDXCSlot@1`，待实插 SD 卡复核 |

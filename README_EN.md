@@ -52,7 +52,7 @@
 | **Circular Touchpad** | ✅ Working | `VoodooI2C 2.9.1` + `VoodooRMI 1.4.3` (`RMII2C`) | Tuned rim palm rejection — smooth 1-finger & 2-finger scroll |
 | **Native Wi-Fi & Bluetooth** | ✅ Working | `AirportItlwm 2.3.0` + `IntelBluetoothFirmware` | Native macOS Wi-Fi menu, **SIP stays enabled** |
 | **Gigabit Ethernet** | ✅ Working | `IntelMausi 1.0.8` | Plug and play |
-| **Battery & Lid-Close S3 Sleep** | ✅ Working | `VirtualSMC 1.3.8` + `ECEnabler 1.0.6` | Instant wake, mic stays working after wake |
+| **Battery & Sleep** | 🟡 S0 Display-Off | `VirtualSMC 1.3.8` + `ECEnabler 1.0.6` | CF-SV9 BIOS ROM is S0ix-only (no `_S3`/`S3Resume`); macOS stays in S0 display-off (~20% drain / 6h). Shut down overnight (or explore S4 via native `_S4` + `HibernationFixup`) |
 | **F-Row Media/Brightness Keys** | ✅ Working | [`Extras/karabiner.json`](Extras/karabiner.json) | `F1/F2` Brightness · `F3` Mission Control · `F4/F5/F6` Volume |
 | **Webcam, USB-A & USB-C** | ✅ Working | `USBToolBox` + `UTBDefault` | Data, PD charging, and webcam all working |
 | **SD Card Reader** | 🟡 Driver Bound | `compatible=pci14e4,16bc` → native `AppleSDXC 3.5.2` | `AppleSDXCSlot@1` active in `ioreg`; physical SD card R/W untested |
