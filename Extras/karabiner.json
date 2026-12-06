@@ -1,4 +1,7 @@
 {
+    "global": {
+        "show_in_menu_bar": false
+    },
     "profiles": [
         {
             "name": "CF-SV9 Panasonic F-Keys",
@@ -15,9 +18,25 @@
                 {
                     "from": { "key_code": "f3" },
                     "to": [{ "apple_vendor_keyboard_key_code": "mission_control" }]
+                },
+                {
+                    "from": { "key_code": "japanese_eisuu" },
+                    "to": [{ "apple_vendor_top_case_key_code": "keyboard_fn" }]
+                },
+                {
+                    "from": { "key_code": "international5" },
+                    "to": [{ "apple_vendor_top_case_key_code": "keyboard_fn" }]
+                },
+                {
+                    "from": { "key_code": "japanese_kana" },
+                    "to": [{ "apple_vendor_top_case_key_code": "keyboard_fn" }]
+                },
+                {
+                    "from": { "key_code": "international4" },
+                    "to": [{ "apple_vendor_top_case_key_code": "keyboard_fn" }]
                 }
             ],
-            "virtual_hid_keyboard": { "keyboard_type_v2": "ansi" }
+            "virtual_hid_keyboard": { "keyboard_type_v2": "jis" }
         }
     ]
 }

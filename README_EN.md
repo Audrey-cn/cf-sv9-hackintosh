@@ -2,11 +2,11 @@
 
 # 🍎 Panasonic Let's Note CF-SV9 Hackintosh
 
-**macOS 14.7.7 Sonoma · OpenCore 1.0.8 · SIP Enabled · Built-in Intel SST DMIC Mic Working**
+**macOS 14.7.7 Sonoma & 15.6 Sequoia Verified · OpenCore 1.0.8 · SIP Enabled · Built-in Intel SST DMIC Mic Working**
 
-*Daily-driver Hackintosh EFI & full engineering notes for Panasonic Let's Note CF-SV9 (10th Gen Comet Lake-U): SIP enabled, tuned circular RMI4 touchpad, USB-C DP Alt Mode external display, S3 lid sleep, and working built-in Intel SST DMIC array microphone.*
+*Daily-driver Hackintosh EFI & full engineering notes for Panasonic Let's Note CF-SV9 (10th Gen Comet Lake-U), verified on both macOS 14.7.7 Sonoma and macOS 15.6 Sequoia: SIP enabled, native Wi-Fi, tuned circular RMI4 touchpad, USB-C DP Alt Mode, S3 lid sleep, and working built-in Intel SST DMIC array microphone.*
 
-[![macOS](https://img.shields.io/badge/macOS-14.7.7%20Sonoma-000000?logo=apple&logoColor=white)](https://www.apple.com/macos/)
+[![macOS](https://img.shields.io/badge/macOS-14.7.7%20%7C%2015.6%20Verified-000000?logo=apple&logoColor=white)](https://www.apple.com/macos/)
 [![OpenCore](https://img.shields.io/badge/OpenCore-1.0.8-2E7D32)](https://github.com/acidanthera/OpenCorePkg)
 [![SIP](https://img.shields.io/badge/SIP-Enabled-0288D1)](#)
 [![Intel SST DMIC](https://img.shields.io/badge/Built--in%20DMIC-Working%20(cAVS%201.8)-7B1FA2)](https://github.com/qqaoshi888/IntelSSTDMIC)

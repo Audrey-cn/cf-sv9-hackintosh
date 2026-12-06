@@ -2,11 +2,11 @@
 
 # 🍎 Panasonic Let's Note CF-SV9 Hackintosh
 
-**macOS 14.7.7 Sonoma · OpenCore 1.0.8 · SIP Enabled · Built-in Intel SST DMIC Mic Working**
+**macOS 14.7.7 Sonoma & 15.6 Sequoia Verified · OpenCore 1.0.8 · SIP Enabled · Built-in Intel SST DMIC Mic Working**
 
-*松下 Let's Note CF-SV9 黑苹果日用完全体：开启 SIP · 圆形触摸板防误触调优 · Type-C 一线通外接屏 · 内置阵列麦克风（Intel SST DMIC）睡眠唤醒全通*
+*松下 Let's Note CF-SV9 黑苹果日用完全体（macOS 14.7.7 & 15.6 双版本实测全通）：开启 SIP · 原生系统 Wi-Fi · 圆形触摸板防误触调优 · Type-C 一线通外接屏 · 内置阵列麦克风（Intel SST DMIC）睡眠唤醒全通*
 
-[![macOS](https://img.shields.io/badge/macOS-14.7.7%20Sonoma-000000?logo=apple&logoColor=white)](https://www.apple.com/macos/)
+[![macOS](https://img.shields.io/badge/macOS-14.7.7%20%7C%2015.6%20Verified-000000?logo=apple&logoColor=white)](https://www.apple.com/macos/)
 [![OpenCore](https://img.shields.io/badge/OpenCore-1.0.8-2E7D32)](https://github.com/acidanthera/OpenCorePkg)
 [![SIP](https://img.shields.io/badge/SIP-Enabled-0288D1)](#)
 [![Intel SST DMIC](https://img.shields.io/badge/Built--in%20DMIC-Working%20(cAVS%201.8)-7B1FA2)](https://github.com/qqaoshi888/IntelSSTDMIC)
@@ -79,8 +79,8 @@ sudo pmset -a hibernatemode 0 standby 0 autopoweroff 0 powernap 0 proximitywake 
 ### 3. 配置松下 F 排快捷键（亮度 / 调度中心 / 音量）
 1. 安装 [Karabiner-Elements](https://karabiner-elements.pqrs.org/)（实测 `15.3.0`）。
 2. 复制本仓库的 [`Extras/karabiner.json`](Extras/karabiner.json) 到 `~/.config/karabiner/karabiner.json`。
-3. 打开 **系统设置 → 通用 → 登录项 → 允许在后台**，开启 `Fumihiko Takayama`（`Karabiner-Elements Privileged Daemons`），并在 **隐私与安全性 → 输入监控** 中勾选 `karabiner_grabber`。
-4. 无需重启即可使用：`F1/F2` 调亮度、`F3` 调度中心、`F4/F5/F6` 静音与音量。
+3. 打开 **系统设置 → 通用 → 登录项与扩展**，在「允许在后台」开启 `Fumihiko Takayama`（`Karabiner-Elements Privileged Daemons`），在「驱动程序扩展」点 `i` 开启 `Karabiner-DriverKit-VirtualHIDDevice`，并在 **隐私与安全性 → 输入监控** 勾选 `karabiner_grabber`。
+4. 无需重启即可使用整排苹果标准 F 键布局（并自动将日版 JIS 键盘空格两侧的 `無変換`/`変換` 键映射为苹果原生 `Fn`，菜单栏图标已默认隐藏）。
 
 ---
 
