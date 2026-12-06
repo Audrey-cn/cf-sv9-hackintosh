@@ -2,13 +2,14 @@
 
 # 🍎 Panasonic Let's Note CF-SV9 Hackintosh
 
-**macOS 14.7.7 Sonoma & 15.6 Sequoia Verified · OpenCore 1.0.8 · SIP Enabled · Built-in Intel SST DMIC Mic Working**
+**macOS 14.7.7 Sonoma & 15.6 Sequoia Verified · OpenCore 1.0.8 · SIP Enabled · True Hardware S3 Sleep · Built-in Intel SST DMIC Mic**
 
-*Daily-driver Hackintosh EFI & full engineering notes for Panasonic Let's Note CF-SV9 (10th Gen Comet Lake-U), verified on both macOS 14.7.7 Sonoma and macOS 15.6 Sequoia: SIP enabled, native Wi-Fi, tuned circular RMI4 touchpad, USB-C DP Alt Mode, S3 lid sleep, and working built-in Intel SST DMIC array microphone.*
+*Daily-driver Hackintosh EFI & full engineering notes for Panasonic Let's Note CF-SV9 (10th Gen Comet Lake-U), verified on both macOS 14.7.7 Sonoma and macOS 15.6 Sequoia: SIP enabled, **true hardware S3 deep sleep (breathing LED, 0 RPM fan, 2.47s lid-open wake)**, native Wi-Fi, tuned circular RMI4 touchpad, USB-C/HDMI display, and working built-in Intel SST DMIC array microphone.*
 
 [![macOS](https://img.shields.io/badge/macOS-14.7.7%20%7C%2015.6%20Verified-000000?logo=apple&logoColor=white)](https://www.apple.com/macos/)
 [![OpenCore](https://img.shields.io/badge/OpenCore-1.0.8-2E7D32)](https://github.com/acidanthera/OpenCorePkg)
 [![SIP](https://img.shields.io/badge/SIP-Enabled-0288D1)](#)
+[![S3 Sleep](https://img.shields.io/badge/Hardware%20S3%20Sleep-Unlocked%20(2.47s%20Wake)-2E7D32)](#quick-start)
 [![Intel SST DMIC](https://img.shields.io/badge/Built--in%20DMIC-Working%20(cAVS%201.8)-7B1FA2)](https://github.com/qqaoshi888/IntelSSTDMIC)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -52,7 +53,7 @@
 | **Circular Touchpad** | ✅ Working | `VoodooI2C 2.9.1` + `VoodooRMI 1.4.3` (`RMII2C`) | Tuned rim palm rejection — smooth 1-finger & 2-finger scroll |
 | **Native Wi-Fi & Bluetooth** | ✅ Working | `AirportItlwm 2.3.0` + `IntelBluetoothFirmware` | Native macOS Wi-Fi menu, **SIP stays enabled** |
 | **Gigabit Ethernet** | ✅ Working | `IntelMausi 1.0.8` | Plug and play |
-| **Battery & Sleep** | 🟡 S0 Display-Off | `VirtualSMC 1.3.8` + `ECEnabler 1.0.6` | CF-SV9 BIOS ROM is S0ix-only (no `_S3`/`S3Resume`); macOS stays in S0 display-off (~20% drain / 6h). Shut down overnight (or explore S4 via native `_S4` + `HibernationFixup`) |
+| **Battery & Hardware S3 Sleep** | ✅ Working | `BIOS Setup(1):0x14=0x00` + `SSDT-S3` + `SSDT-GPRW` + `ECEnabler` | **True hardware S3 unlocked!** Breathing power LED, 0 RPM fan (sleeve-safe), instant `LID0` lid-open wake (`Normal Sleep`, **`WakeTime: 2.473s`**) |
 | **F-Row Media/Brightness Keys** | ✅ Working | [`Extras/karabiner.json`](Extras/karabiner.json) | `F1/F2` Brightness · `F3` Mission Control · `F4/F5/F6` Volume |
 | **Webcam, USB-A & USB-C** | ✅ Working | `USBToolBox` + `UTBDefault` | Data, PD charging, and webcam all working |
 | **SD Card Reader** | 🟡 Driver Bound | `compatible=pci14e4,16bc` → native `AppleSDXC 3.5.2` | `AppleSDXCSlot@1` active in `ioreg`; physical SD card R/W untested |
@@ -68,10 +69,15 @@
 1. **Generate SMBIOS**: Use [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) to generate a `MacBookPro16,3` serial and update `EFI/OC/config.plist` (`PlatformInfo -> Generic`).
 2. **Disable Secure Boot** in BIOS and boot OpenCore 1.0.8 into **macOS 14.7.7 Sonoma**.
    - **macOS 15 Sequoia Note**: All other kexts (including custom-built `IntelSSTDMIC`, `VoodooRMI`, `WhateverGreen`, `AppleALC`) work natively on macOS 15; simply replace `AirportItlwm.kext` with **`AirportItlwm-Sequoia v2.4.0-alpha`** from [`laobamac/itlwm`](https://github.com/laobamac/itlwm) to keep **native macOS Wi-Fi with SIP enabled** (no OCLP root patches or `HeliPort` needed).
-3. **Apply Hackintosh Sleep Hardening** (run once in macOS Terminal):
-   ```bash
-   sudo pmset -a hibernatemode 0 standby 0 autopoweroff 0 powernap 0 proximitywake 0 tcpkeepalive 0
-   ```
+3. **Unlock True Hardware S3 Sleep** (one-time BIOS variable + `pmset`):
+   - In UEFI Shell with `setup_var.efi`, disable S0ix (`Low Power S0 Idle Capability` in `Setup` varstore ID `0x1`, Size `0xC8E`):
+     ```text
+     setup_var.efi 0x14 0x00 -n Setup -i 1
+     ```
+   - In macOS Terminal, apply pure S3 sleep settings (`SSDT-S3.aml` + `SSDT-GPRW.aml` are already pre-configured in this EFI):
+     ```bash
+     sudo pmset -a hibernatemode 0 standby 0 autopoweroff 0 powernap 0 ttyskeepawake 0 proximitywake 0 tcpkeepalive 0 lidwake 1
+     ```
 4. **Enable F-Row Shortcuts** (optional):
    - Install [Karabiner-Elements](https://karabiner-elements.pqrs.org/) (`15.3.0` tested).
    - Copy [`Extras/karabiner.json`](Extras/karabiner.json) to `~/.config/karabiner/karabiner.json`.
@@ -82,6 +88,7 @@
 ## 🔍 Key Engineering Highlights
 
 Full step-by-step diagnostics, dead ends, and root-cause analyses are documented in [`docs/engineering-notes.md`](docs/engineering-notes.md):
+- **Unlocking True Hardware S3 Sleep on an S0ix-Default Panasonic BIOS**: Disabling `Low Power S0 Idle Capability` (`Setup(1):0x14 = 0x00` via AMI Aptio V IFR), injecting `SSDT-S3.aml` to clear `kPMPCIUnsupported`, and adding `SSDT-GPRW.aml` + exact `GPRW → XPRW` (`4750525702 → 5850525702`) rename to block `XDCI/XHC` 0.8 ms instant wake unlocked true hardware S3 (breathing LED, 0 RPM fan, `Wake from Normal Sleep : due to LID0`, `WakeTime: 2.473s`).
 - **Why `IntelSSTDMIC v1.0.4` stayed silent**: `AppleALC layout-id=28` exposes `AppleHDAEngineInput` with `IOAudioEngineDescription = "DevShortNameIn"` + `"InternalMic"`, while the `v1.0.4` release binary only matched `"DevShortNameIMic"`. Building from upstream `main` (`552b9a8`) unlocked `DevShortNameIn` matching, input gain slider sync, soft-knee limiting, and post-sleep DSP re-arming.
 - **Why `VoodooI2CHID` failed on the circular touchpad**: Synaptics `TM3562-003` (`06CB:CDEA`) uses RMI4-over-I2C-HID (`UsagePage 0xFF00`), requiring `VoodooRMI` (`RMII2C.kext`) + balanced circular-rim palm rejection (`PalmRejectionWidth=12, PalmRejectionHeight=35, MinYDiffThumbDetection=300`).
 - **Critical Panic Avoidances**: Never add `enable-dpcd-max-link-rate-fix` (boot kernel panic on the 1920×1200 eDP panel) or `-vi2c-force-polling` (unnecessary and breaks boot; native GPIO interrupts via `SSDT-GPI0` work cleanly).

@@ -122,4 +122,47 @@ CF-SV9 的板载扬声器接在 Realtek ALC295 模拟编解码器上（`AppleALC
 ```bash
 sudo pmset -a hibernatemode 0 standby 0 autopoweroff 0 powernap 0 proximitywake 0 tcpkeepalive 0
 ```
-配合 `SSDT-PLUG`、`SSDT-EC-USBX`、`SSDT-PMC` 与 `ECEnabler 1.0.6`，合盖秒睡、开盖秒醒，电池百分比准确，唤醒后 Wi-Fi、触摸板与内置麦克风全部在线。
+配合 `SSDT-PLUG`、`SSDT-EC-USBX`、`SSDT-PMC` 与 `ECEnabler 1.0.6`，电池百分比准确，唤醒后 Wi-Fi、触摸板与内置麦克风全部在线。
+
+---
+
+## 7. 重大突破：破除松下 S0ix 固件封锁，解锁真·硬件 S3 深度睡眠（v1.7.0）
+
+### 7.1 现象与根因定位
+松下 CF-SV9 出厂 BIOS 默认启用 Windows Modern Standby（S0ix），在原厂 `DSDT` 中完全省略了 `_S3` 睡眠对象（仅有 `_S0` / `_S4` / `_S5`，且 `SS3_ = Zero`）。这导致 macOS `IOPMrootDomain` 始终打印：
+```text
+PMRD: System sleep prevented by kPMPCIUnsupported
+```
+结果合盖或点击睡眠后仅熄屏不降功耗（电源灯常亮、风扇持续运转、6 小时掉电约 20%，无法安全装入内胆包）。
+
+### 7.2 三步精准破局（证据链闭环）
+1. **BIOS IFR 隐藏项关闭 S0ix**：
+   解包松下官方 AMI Aptio V BIOS（`V2.00L27`）IFR 文本，定位 `Setup` 变量库（GUID `EC87D643-EBA4-4BB5-A1E5-3F3E36B20DA9`，ID `0x1`，Size `0xC8E`）偏移 **`0x14`（`Low Power S0 Idle Capability`）**，在 UEFI Shell 中执行：
+   ```text
+   setup_var.efi 0x14 0x00 -n Setup -i 1
+   ```
+2. **注入 `SSDT-S3.aml` 补齐 `_S3` 睡眠对象**：
+   定义 `Name (_S3, Package (0x04) { 0x05, 0x05, Zero, Zero })`，重启后 `kPMPCIUnsupported` 立刻消失，`IOSleepSupported = Yes`。
+3. **抓包定位 `XDCI` 0.8 ms 秒醒并注入 `SSDT-GPRW.aml`**：
+   仅注入 `SSDT-S3.aml` 时，内核日志显示系统虽成功进入 `ACPI SLEEP`，但在 **0.8 ms** 后立刻被 USB 控制器踢醒：
+   ```text
+   AppleACPIPlatformPower Wake reason: XDCI
+   PMRD: system wake events: XDCI XHC
+   ```
+   反编译 CF-SV9 原厂 `DSDT`，发现全表存在 32 处 `GPRW` 调用（`XDCI` / `XHC` 的 `_PRW` 均调用 `GPRW (0x6D, 0x04)`），且 `Method (GPRW, 2, NotSerialized)` 字节码 `4750525702` 全表唯一。添加 OpenCore `ACPI -> Patch`（`4750525702 → 5850525702`，即 `GPRW → XPRW`）并配对 `SSDT-GPRW.aml`（拦截 `0x6D` / `0x0D` 返回 `Zero`）。
+
+### 7.3 实机终验日志（macOS 15.6 Sequoia）
+切回纯 S3 电源参数（`hibernatemode 0 standby 0 autopoweroff 0 powernap 0 ttyskeepawake 0 proximitywake 0 tcpkeepalive 0 lidwake 1`）并移除 `HibernationFixup` 后实测：
+```text
+2026-12-05 21:06:05  Display is turned off
+2026-12-05 21:06:35  Entering Sleep state due to 'Clamshell Sleep':TCPKeepAlive=disabled Using Batt (Charge:90%)
+2026-12-05 21:06:50  Display is turned on
+2026-12-05 21:06:52  Wake from Normal Sleep [CDNVA] : due to LID0/HID Activity Using BATT (Charge:90%)
+                     WakeTime: 2.473 sec
+```
+- **睡眠态**：合盖 30 秒标准缓冲后进入真·硬件 S3，**电源指示灯呈缓慢呼吸灯闪烁、风扇彻底停转**；
+- **唤醒态**：展开屏幕自动触发 `LID0` 唤醒，**`WakeTime: 2.473 sec`**，桌面应用、Wi-Fi、触控板、内置 DMIC 全部无损在线。
+
+### 7.4 OpenCore 启动器精修
+- 将 `Misc -> Security -> ScanPolicy` 由 `0` 收紧为 **`2687747`（`0x290303`）**，消除误扫本机 FAT32 EFI 分区产生的多余 `NO NAME` 占位项；
+- 为 `GoldenGate` 主题补充 Retina 规格 `Apple.icns`（`ic07` 128×128 + `ic13` 256×256），使 macOS 系统盘在启动界面直接显示原生访达图标。

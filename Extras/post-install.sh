@@ -2,7 +2,7 @@
 set -euo pipefail
 
 echo "=== 1/3 应用黑苹果睡眠电源加固 (pmset) ==="
-sudo pmset -a hibernatemode 0 standby 0 autopoweroff 0 powernap 0 proximitywake 0 tcpkeepalive 0
+sudo pmset -a hibernatemode 0 standby 0 autopoweroff 0 powernap 0 ttyskeepawake 0 proximitywake 0 tcpkeepalive 0 lidwake 1
 echo "✓ pmset 睡眠参数已写入"
 
 echo ""

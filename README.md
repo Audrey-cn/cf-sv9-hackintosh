@@ -2,13 +2,14 @@
 
 # 🍎 Panasonic Let's Note CF-SV9 Hackintosh
 
-**macOS 14.7.7 Sonoma & 15.6 Sequoia Verified · OpenCore 1.0.8 · SIP Enabled · Built-in Intel SST DMIC Mic Working**
+**macOS 14.7.7 Sonoma & 15.6 Sequoia Verified · OpenCore 1.0.8 · SIP Enabled · True Hardware S3 Sleep · Built-in Intel SST DMIC Mic**
 
-*松下 Let's Note CF-SV9 黑苹果日用完全体（macOS 14.7.7 & 15.6 双版本实测全通）：开启 SIP · 原生系统 Wi-Fi · 圆形触摸板防误触调优 · Type-C 一线通外接屏 · 内置阵列麦克风（Intel SST DMIC）睡眠唤醒全通*
+*松下 Let's Note CF-SV9 黑苹果日用完全体（macOS 14.7.7 & 15.6 双版本实测全通）：开启 SIP · **真·硬件 S3 深度睡眠（合盖呼吸灯停风扇 + 2.5s 开盖秒醒）** · 原生系统 Wi-Fi · 圆形触摸板防误触调优 · Type-C/HDMI 外接屏 · 内置阵列麦克风（Intel SST DMIC）*
 
 [![macOS](https://img.shields.io/badge/macOS-14.7.7%20%7C%2015.6%20Verified-000000?logo=apple&logoColor=white)](https://www.apple.com/macos/)
 [![OpenCore](https://img.shields.io/badge/OpenCore-1.0.8-2E7D32)](https://github.com/acidanthera/OpenCorePkg)
 [![SIP](https://img.shields.io/badge/SIP-Enabled-0288D1)](#)
+[![S3 Sleep](https://img.shields.io/badge/Hardware%20S3%20Sleep-Unlocked%20(2.47s%20Wake)-2E7D32)](#2-解锁真硬件-s3-深度睡眠合盖呼吸灯--风扇停转)
 [![Intel SST DMIC](https://img.shields.io/badge/Built--in%20DMIC-Working%20(cAVS%201.8)-7B1FA2)](https://github.com/qqaoshi888/IntelSSTDMIC)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -52,7 +53,7 @@
 | **圆形触摸板** | ✅ 实测完美 | `VoodooI2C 2.9.1` + `VoodooRMI 1.4.3` (`RMII2C`) | 单指防抖 + 双指流畅滚动（已调优圆盘边缘防误触） |
 | **原生 Wi-Fi & 蓝牙** | ✅ 实测完美 | `AirportItlwm 2.3.0` + `IntelBluetoothFirmware` | 系统原生 Wi-Fi 菜单栏，**无需关闭 SIP** |
 | **有线千兆网口** | ✅ 实测完美 | `IntelMausi 1.0.8` | 即插即用 |
-| **电池管理 & 待机睡眠** | 🟡 仅 S0 息屏 | `VirtualSMC 1.3.8` + `ECEnabler 1.0.6` | 松下 CF-SV9 为纯 S0ix 固件（BIOS ROM 无 `_S3`/`S3Resume`），macOS 仅支持 S0 息屏待机（6h 约掉 20%）；过夜建议关机或后续探索 S4（`_S4` 原生存在） |
+| **电池管理 & 真 S3 睡眠** | ✅ 实测完美 | `BIOS Setup(1):0x14=0x00` + `SSDT-S3` + `SSDT-GPRW` + `ECEnabler` | **已破除松下 S0ix 封印！** 合盖 30 秒收尾后进入真·硬件 S3（**电源呼吸灯缓慢闪烁 + 风扇 0 转完全停机**，可安心塞内胆包）；开盖自动 `LID0` 唤醒（`Normal Sleep`, **`WakeTime: 2.473s`**） |
 | **F 排亮度/调度/音量键** | ✅ 实测完美 | [`Extras/karabiner.json`](Extras/karabiner.json) | `F1/F2` 亮度 · `F3` 调度中心 · `F4/F5/F6` 音量 |
 | **摄像头 & USB-A / Type-C** | ✅ 实测完美 | `USBToolBox` + `UTBDefault` | 供电、数据、摄像头均正常 |
 | **SD 卡读卡器** | 🟡 驱动已挂 | `compatible=pci14e4,16bc` → 原生 `AppleSDXC 3.5.2` | `ioreg` 已注册 `AppleSDXCSlot@1`，待实插 SD 卡复核 |
@@ -71,10 +72,19 @@
 3. 将 `EFI/` 放入你的 ESP 分区（FAT32），在 BIOS 中关闭 Secure Boot，即可引导 **macOS 14.7.7 Sonoma**。
    - **升级 / 安装 macOS 15 Sequoia 提示**：其余全部驱动（含自编译 `IntelSSTDMIC`、触摸板、Type-C/HDMI、睡眠）均原生兼容 macOS 15；只需把 `EFI/OC/Kexts/AirportItlwm.kext` 替换为上游 [`laobamac/itlwm`](https://github.com/laobamac/itlwm) 的 **`AirportItlwm-Sequoia v2.4.0-alpha`**，即可继续在 **SIP 开启** 下使用**原生系统 Wi-Fi**（无需 OCLP 根补丁，也无需第三方 `HeliPort`）。
 
-### 2. 睡眠电源加固（装好系统后执行一次）
-```bash
-sudo pmset -a hibernatemode 0 standby 0 autopoweroff 0 powernap 0 proximitywake 0 tcpkeepalive 0
-```
+### 2. 解锁真·硬件 S3 深度睡眠（合盖呼吸灯 + 风扇停转）
+松下 CF-SV9 出厂 BIOS 默认开启 S0ix（Modern Standby）并隐藏了 DSDT 中的 `_S3` 对象，导致 macOS 报 `kPMPCIUnsupported` 无法真正停风扇。本仓库 EFI 已内置 **`SSDT-S3.aml` + `SSDT-GPRW.aml`（含 `GPRW → XPRW` 重命名屏蔽 `XDCI/XHC` 秒醒）**，你只需配合一次 BIOS 变量修改 + 一次 `pmset` 加固即可彻底解锁真 S3：
+
+1. **在 UEFI Shell 中用 `setup_var.efi` 关闭 S0ix（只需执行一次）**：
+   ```text
+   setup_var.efi 0x14 0x00 -n Setup -i 1
+   ```
+   > `Setup` 变量（ID `0x1`，GUID `EC87D643-EBA4-4BB5-A1E5-3F3E36B20DA9`，Size `0xC8E`）偏移 `0x14` 为 `Low Power S0 Idle Capability`（默认 `0x01` → 改为 `0x00`）。
+2. **在 macOS 终端执行纯 S3 电源加固（只需执行一次）**：
+   ```bash
+   sudo pmset -a hibernatemode 0 standby 0 autopoweroff 0 powernap 0 ttyskeepawake 0 proximitywake 0 tcpkeepalive 0 lidwake 1
+   ```
+3. **验证效果**：合盖约 30 秒（macOS 标准 `Clamshell Sleep` 收尾期）后，电源灯变为**缓慢呼吸灯**、风扇彻底停转；掀开屏幕自动由 `LID0` 触发 `Normal Sleep` 唤醒（实测 `WakeTime: 2.473 sec`）。
 
 ### 3. 配置松下 F 排快捷键（亮度 / 调度中心 / 音量）
 1. 安装 [Karabiner-Elements](https://karabiner-elements.pqrs.org/)（实测 `15.3.0`）。
@@ -91,10 +101,11 @@ cf-sv9-hackintosh/
 ├── EFI/
 │   ├── BOOT/BOOTx64.efi
 │   └── OC/
-│       ├── ACPI/                  # 6 个定制 SSDT（PLUG / EC-USBX / PNLF / XOSI / PMC / GPI0）
-│       ├── Drivers/               # OpenRuntime / OpenHfsPlus / ResetNvramEntry
+│       ├── ACPI/                  # 8 个定制 SSDT（PLUG / EC-USBX / PNLF / XOSI / PMC / GPI0 / S3 / GPRW）
+│       ├── Drivers/               # OpenRuntime / OpenHfsPlus / OpenCanopy / ResetNvramEntry
 │       ├── Kexts/                 # 完整精简驱动集（含自编译 IntelSSTDMIC main@552b9a8）
-│       └── config.plist           # OpenCore 1.0.8 配置（三码已脱敏）
+│       ├── Resources/             # OpenCanopy GoldenGate 主题（含定制 Apple.icns 访达图标）
+│       └── config.plist           # OpenCore 1.0.8 配置（三码已脱敏 · ScanPolicy=0x290303 隐藏多余 FAT 项）
 ├── Extras/
 │   └── karabiner.json             # F1~F6 苹果原生亮度/调度中心/音量键映射
 ├── docs/
@@ -108,6 +119,7 @@ cf-sv9-hackintosh/
 
 ## 🧠 核心技术亮点（详见 [工程推论笔记](docs/engineering-notes.md)）
 
+- **突破松下 S0ix 固件封锁，解锁真·硬件 S3 深度睡眠**：反编译 CF-SV9 AMI Aptio V BIOS IFR 定位 `Setup(1):0x14`（`Low Power S0 Idle Capability`）置 `0x00`，注入 `SSDT-S3.aml` 补齐缺失的 `_S3` 睡眠态以消除 `kPMPCIUnsupported`，再通过反编译 DSDT 定位全表唯一 `GPRW` 字节码（`4750525702`）配对 `SSDT-GPRW.aml` 拦截 `XDCI/XHC` 0.8 ms 瞬时误唤醒，最终实现合盖硬件呼吸灯 + 风扇 0 转停机 + 开盖 `LID0` 2.47 秒秒醒。
 - **内置阵列麦（Intel SST DMIC）死磕闭环**：定位到 `IntelSSTDMIC v1.0.4` 发布版仅匹配 `"DevShortNameIMic"` 而跳过松下 `AppleALC layout-id=28` 上报的 `"DevShortNameIn"` + `"InternalMic"`；拉取上游 `main (552b9a8)` 自编译后，Comet Lake `cAVS 1.8` DSP 一次点亮，且合盖睡眠唤醒后依然稳定收音。
 - **圆形触摸板防抖调优**：确认松下 `Synaptics TM3562-003` 走的是 **RMI4-over-I2C-HID (`0xFF00`)** 而非标准 PTP (`0x0D`)，切到 `VoodooRMI` 并针对圆盘边框电容特性平衡防误触参数（`PalmRejectionWidth=12, PalmRejectionHeight=35, MinYDiffThumbDetection=300`），彻底消除单指光标抖动与双指失灵。
 - **避坑记录公开**：完整记录了会导致 1920×1200 eDP 面板必现内核崩溃的 `enable-dpcd-max-link-rate-fix`、导致启动异常的 `-vi2c-force-polling`，以及让 Type-C 外接屏瞬间起死回生的 `igfxagdc=0`。
