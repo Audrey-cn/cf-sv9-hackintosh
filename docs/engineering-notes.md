@@ -161,8 +161,15 @@ PMRD: System sleep prevented by kPMPCIUnsupported
                      WakeTime: 2.473 sec
 ```
 - **睡眠态**：合盖 30 秒标准缓冲后进入真·硬件 S3，**电源指示灯呈缓慢呼吸灯闪烁、风扇彻底停转**；
-- **唤醒态**：展开屏幕自动触发 `LID0` 唤醒，**`WakeTime: 2.473 sec`**，桌面应用、Wi-Fi、触控板、内置 DMIC 全部无损在线。
+- **唤醒态**：展开屏幕自动触发 `LID0` 唤醒，**`WakeTime: 2.473 sec`**，桌面应用、Wi-Fi、触控板、内置 DMIC 全部无损在线；
+- **14 小时过夜续航实测（`2026-12-06 07:41` → `21:48`，纯电池合盖 14h 07m）**：
+  - `uptime: up 1 day, 45 mins`，累计 25 次睡/醒 0 崩溃、0 次 `XDCI` 误唤醒；
+  - `AppleSmartBattery` 底层原始容量 `6017 / 6275 mAh`（真实剩余 `95.9%`），**14 小时总共仅掉电 4.1%（`~0.29%/h`，约 0.2 W）**，唤醒瞬间电池温度 `29.3°C`，较 S0 息屏（6h 掉 20%）省电 11 倍以上。
 
-### 7.4 OpenCore 启动器精修
+### 7.4 意外收获：macOS 15 下 AirDrop 实测可用（同网 / 同 Apple ID）
+- `ifconfig awdl0` 确认 Intel AX201 无原生 AWDL 接口（不支持离线无网 P2P 传给陌生人）；
+- 但实机在 **macOS 15.6 + `AirportItlwm-Sequoia` + `IntelBluetoothFirmware`** 下，BLE 近场发现完全正常，实测可直接扫描到同 Apple ID 下的 **Mac 与 iPad mini** 并秒传照片与文件（由 macOS 15 / iOS 17+ 自动走 BLE 发现 + 局域网/iCloud 通道完成传输）。
+
+### 7.5 OpenCore 启动器精修
 - 将 `Misc -> Security -> ScanPolicy` 由 `0` 收紧为 **`2687747`（`0x290303`）**，消除误扫本机 FAT32 EFI 分区产生的多余 `NO NAME` 占位项；
 - 为 `GoldenGate` 主题补充 Retina 规格 `Apple.icns`（`ic07` 128×128 + `ic13` 256×256），使 macOS 系统盘在启动界面直接显示原生访达图标。

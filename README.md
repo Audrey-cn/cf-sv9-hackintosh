@@ -53,12 +53,12 @@
 | **圆形触摸板** | ✅ 实测完美 | `VoodooI2C 2.9.1` + `VoodooRMI 1.4.3` (`RMII2C`) | 单指防抖 + 双指流畅滚动（已调优圆盘边缘防误触） |
 | **原生 Wi-Fi & 蓝牙** | ✅ 实测完美 | `AirportItlwm 2.3.0` + `IntelBluetoothFirmware` | 系统原生 Wi-Fi 菜单栏，**无需关闭 SIP** |
 | **有线千兆网口** | ✅ 实测完美 | `IntelMausi 1.0.8` | 即插即用 |
-| **电池管理 & 真 S3 睡眠** | ✅ 实测完美 | `BIOS Setup(1):0x14=0x00` + `SSDT-S3` + `SSDT-GPRW` + `ECEnabler` | **已破除松下 S0ix 封印！** 合盖 30 秒收尾后进入真·硬件 S3（**电源呼吸灯缓慢闪烁 + 风扇 0 转完全停机**，可安心塞内胆包）；开盖自动 `LID0` 唤醒（`Normal Sleep`, **`WakeTime: 2.473s`**） |
+| **电池管理 & 真 S3 睡眠** | ✅ 实测完美 | `BIOS Setup(1):0x14=0x00` + `SSDT-S3` + `SSDT-GPRW` + `ECEnabler` | **已破除松下 S0ix 封印！** 合盖呼吸灯 + 风扇 0 转；**14 小时纯电池合盖实测仅掉电 4.1%（`~0.29%/h`，约 0.2 W，醒时 29.3°C）**，累计 25 次睡/醒 0 崩溃，开盖 `LID0` 自动唤醒（`2.47s`） |
 | **F 排亮度/调度/音量键** | ✅ 实测完美 | [`Extras/karabiner.json`](Extras/karabiner.json) | `F1/F2` 亮度 · `F3` 调度中心 · `F4/F5/F6` 音量 |
 | **摄像头 & USB-A / Type-C** | ✅ 实测完美 | `USBToolBox` + `UTBDefault` | 供电、数据、摄像头均正常 |
 | **SD 卡读卡器** | 🟡 驱动已挂 | `compatible=pci14e4,16bc` → 原生 `AppleSDXC 3.5.2` | `ioreg` 已注册 `AppleSDXCSlot@1`，待实插 SD 卡复核 |
 | **HDMI 视频输出** | ✅ 实测通过 | `0900A53E` 默认 `con2 = DP (00040000)` | 板载 MegaChips `MCDP2900` 芯片：冷启动插线需合盖休眠 3 秒唤醒后热插即清晰（支持解锁 BIOS 64 MB DVMT 消除 `Pipe Underrun`，详见工程笔记） |
-| **AirDrop / 隔空投送** | ❌ 硬件边界 | Intel AX201 CNVio2 协议限制 | 推荐全平台开源替代 [**LocalSend**](https://localsend.org/) |
+| **AirDrop / 隔空投送** | 🟡 实测可用（同网/同账号） | `IntelBluetoothFirmware` BLE 发现 + macOS 15 局域网/iCloud 通道 | 虽无原生 `awdl0`（不支持离线无网传给陌生人），但 **macOS 15.6 实测可直接扫描到同 Apple ID 下的 Mac / iPad mini 并秒传照片与文件**；离线互传可配 [**LocalSend**](https://localsend.org/) |
 | **雷电 3 纯 PCIe 隧道** | ❌ 未折腾 | JHL7540 eGPU / 雷电阵列热插拔 | Type-C 视频 / USB / PD 充电均已满血，纯 PCIe 隧道未做 |
 | **VGA 老模拟口** | ❌ 未实测 | 板载 `DP-to-VGA` 转换芯片 | macOS 已淘汰原生 VGA，推荐 Type-C 转 VGA 线 |
 
@@ -84,7 +84,10 @@
    ```bash
    sudo pmset -a hibernatemode 0 standby 0 autopoweroff 0 powernap 0 ttyskeepawake 0 proximitywake 0 tcpkeepalive 0 lidwake 1
    ```
-3. **验证效果**：合盖约 30 秒（macOS 标准 `Clamshell Sleep` 收尾期）后，电源灯变为**缓慢呼吸灯**、风扇彻底停转；掀开屏幕自动由 `LID0` 触发 `Normal Sleep` 唤醒（实测 `WakeTime: 2.473 sec`）。
+3. **验证效果**：合盖约 30 秒（macOS 标准 `Clamshell Sleep` 收尾期）后，电源灯变为**缓慢呼吸灯**、风扇彻底停转；掀开屏幕自动由 `LID0` 触发 `Normal Sleep` 唤醒（实测 **14 小时纯电池合盖仅掉电 4.1%，约 `0.29%/h`**）。
+4. **进阶日用体验推荐（准 MacBook Air 调优）**：
+   - **电池静音续航**：`sudo pmset -b lowpowermode 1`（仅电池模式开启低电量静音，插电保持满血）；
+   - **内屏 HiDPI 锐利字体**：安装 [**BetterDisplay v4.3.7**](https://github.com/waydabber/BetterDisplay/releases/tag/v4.3.7)（注意官方 `v5.x` 要求 macOS 26+，macOS 15 请选 `v4.3.7`）开启 HiDPI 缩放。
 
 ### 3. 配置松下 F 排快捷键（亮度 / 调度中心 / 音量）
 1. 安装 [Karabiner-Elements](https://karabiner-elements.pqrs.org/)（实测 `15.3.0`）。

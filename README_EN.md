@@ -53,12 +53,12 @@
 | **Circular Touchpad** | ✅ Working | `VoodooI2C 2.9.1` + `VoodooRMI 1.4.3` (`RMII2C`) | Tuned rim palm rejection — smooth 1-finger & 2-finger scroll |
 | **Native Wi-Fi & Bluetooth** | ✅ Working | `AirportItlwm 2.3.0` + `IntelBluetoothFirmware` | Native macOS Wi-Fi menu, **SIP stays enabled** |
 | **Gigabit Ethernet** | ✅ Working | `IntelMausi 1.0.8` | Plug and play |
-| **Battery & Hardware S3 Sleep** | ✅ Working | `BIOS Setup(1):0x14=0x00` + `SSDT-S3` + `SSDT-GPRW` + `ECEnabler` | **True hardware S3 unlocked!** Breathing power LED, 0 RPM fan (sleeve-safe), instant `LID0` lid-open wake (`Normal Sleep`, **`WakeTime: 2.473s`**) |
+| **Battery & Hardware S3 Sleep** | ✅ Working | `BIOS Setup(1):0x14=0x00` + `SSDT-S3` + `SSDT-GPRW` + `ECEnabler` | **True hardware S3 unlocked!** Breathing LED, 0 RPM fan; **14h battery lid-closed test drained only 4.1% (`~0.29%/h`, ~0.2 W, 29.3°C on wake)** across 25 sleep/wake cycles, instant `LID0` wake (`2.47s`) |
 | **F-Row Media/Brightness Keys** | ✅ Working | [`Extras/karabiner.json`](Extras/karabiner.json) | `F1/F2` Brightness · `F3` Mission Control · `F4/F5/F6` Volume |
 | **Webcam, USB-A & USB-C** | ✅ Working | `USBToolBox` + `UTBDefault` | Data, PD charging, and webcam all working |
 | **SD Card Reader** | 🟡 Driver Bound | `compatible=pci14e4,16bc` → native `AppleSDXC 3.5.2` | `AppleSDXCSlot@1` active in `ioreg`; physical SD card R/W untested |
 | **HDMI Output** | ✅ Working | Keep `0900A53E` native `con2 = DP (00040000)` | Onboard MegaChips `MCDP2900` DP 1.4→HDMI 2.0 bridge: hotplug after 3s S3 lid sleep works cleanly at all resolutions (BIOS 64 MB DVMT `SaSetup:0xF5=0x02` eliminates `Pipe Underrun`) |
-| **AirDrop / Handoff** | ❌ HW Limit | Intel AX201 CNVio2 limitation | Use open-source [**LocalSend**](https://localsend.org/) instead |
+| **AirDrop** | 🟡 Works (Same Apple ID / LAN) | `IntelBluetoothFirmware` BLE discovery + macOS 15 LAN/iCloud transfer | No native `awdl0` (no offline P2P to strangers), but **verified working on macOS 15.6 between own Mac / iPad mini** (instant photo & file transfer via BLE + LAN/iCloud). Use [**LocalSend**](https://localsend.org/) for offline transfers |
 | **TB3 Pure PCIe Tunneling** | ❌ Out of Scope | JHL7540 eGPU / TB3 PCIe hotplug | USB-C display, USB data, and PD charging all work natively |
 | **VGA Port** | ❌ Untested | Onboard `DP-to-VGA` bridge | macOS dropped native VGA; use a USB-C-to-VGA adapter |
 
@@ -78,6 +78,7 @@
      ```bash
      sudo pmset -a hibernatemode 0 standby 0 autopoweroff 0 powernap 0 ttyskeepawake 0 proximitywake 0 tcpkeepalive 0 lidwake 1
      ```
+   - *(Optional daily-driver polish)* Run `sudo pmset -b lowpowermode 1` for whisper-quiet battery life (AC stays full speed), and use [**BetterDisplay v4.3.7**](https://github.com/waydabber/BetterDisplay/releases/tag/v4.3.7) (last release supporting macOS 15 Sequoia; `v5.x` requires macOS 26+) to enable crisp Retina HiDPI scaling on the 12.1" 1920×1200 panel.
 4. **Enable F-Row Shortcuts** (optional):
    - Install [Karabiner-Elements](https://karabiner-elements.pqrs.org/) (`15.3.0` tested).
    - Copy [`Extras/karabiner.json`](Extras/karabiner.json) to `~/.config/karabiner/karabiner.json`.
