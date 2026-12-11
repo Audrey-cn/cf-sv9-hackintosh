@@ -1,0 +1,25 @@
+00:00.0 Host bridge [0600]: Intel Corporation Comet Lake-U v1 4c Host Bridge/DRAM Controller [8086:9b61] (rev 0c)
+00:02.0 VGA compatible controller [0300]: Intel Corporation CometLake-U GT2 [UHD Graphics] [8086:9b41] (rev 02)
+00:04.0 Signal processing controller [1180]: Intel Corporation Xeon E3-1200 v5/E3-1500 v5/6th Gen Core Processor Thermal Subsystem [8086:1903] (rev 0c)
+00:12.0 Signal processing controller [1180]: Intel Corporation 400 Series Chipset Family On-Package Thermal Subsystem [8086:02f9]
+00:14.0 USB controller [0c03]: Intel Corporation 400 Series Chipset Family On-Package USB 3.2 Gen 2x1 (10 Gbs) xHCI Host Controller [8086:02ed]
+00:14.2 RAM memory [0500]: Intel Corporation 400 Series Chipset Family On-Package Shared SRAM [8086:02ef]
+00:14.3 Network controller [0280]: Intel Corporation 400 Series Chipset Family On-Package CNVi WiFi [8086:02f0]
+00:15.0 Serial bus controller [0c80]: Intel Corporation 400 Series Chipset Family On-Package I2C #0 [8086:02e8]
+00:16.0 Communication controller [0780]: Intel Corporation 400 Series Chipset Family On-Package MEI #1 [8086:02e0]
+00:16.3 Serial controller [0700]: Intel Corporation 400 Series Chipset Family On-Package Keyboard and Text (KT) Redirection [8086:02e3]
+00:17.0 SATA controller [0106]: Intel Corporation 400 Series Chipset Family On-Package SATA Controller (AHCI) [8086:02d3]
+00:1c.0 PCI bridge [0604]: Intel Corporation 400 Series Chipset Family On-Package PCIe Root Port #5 [8086:02bc] (rev f0)
+00:1d.0 PCI bridge [0604]: Intel Corporation 400 Series Chipset Family On-Package PCIe Root Port #11 [8086:02b2] (rev f0)
+00:1f.0 ISA bridge [0601]: Intel Corporation 400 Series Chipset Family On-Package PCH-LP Prem-U LPC/eSPI Controller [8086:0284]
+00:1f.3 Multimedia audio controller [0401]: Intel Corporation 400 Series Chipset Family On-Package HD Audio [8086:02c8]
+00:1f.4 SMBus [0c05]: Intel Corporation 400 Series Chipset Family On-Package SMBus [8086:02a3]
+00:1f.5 Serial bus controller [0c80]: Intel Corporation 400 Series Chipset Family On-Package SPI (flash) Controller [8086:02a4]
+00:1f.6 Ethernet controller [0200]: Intel Corporation 400 Series Chipset Family On-Package GbE Controller (Corporate/vPro) [8086:0d4e]
+01:00.0 PCI bridge [0604]: Intel Corporation JHL7540 Thunderbolt 3 Bridge [Titan Ridge 2C 2018] [8086:15e7] (rev 06)
+02:00.0 PCI bridge [0604]: Intel Corporation JHL7540 Thunderbolt 3 Bridge [Titan Ridge 2C 2018] [8086:15e7] (rev 06)
+02:01.0 PCI bridge [0604]: Intel Corporation JHL7540 Thunderbolt 3 Bridge [Titan Ridge 2C 2018] [8086:15e7] (rev 06)
+02:02.0 PCI bridge [0604]: Intel Corporation JHL7540 Thunderbolt 3 Bridge [Titan Ridge 2C 2018] [8086:15e7] (rev 06)
+03:00.0 System peripheral [0880]: Intel Corporation JHL7540 Thunderbolt 3 NHI [Titan Ridge 2C 2018] [8086:15e8] (rev 06)
+39:00.0 USB controller [0c03]: Intel Corporation JHL7540 Thunderbolt 3 USB Controller [Titan Ridge 2C 2018] [8086:15e9] (rev 06)
+3a:00.0 SD Host controller [0805]: O2 Micro, Inc. OZ777 SD/MMC Card Reader Controller [1217:8520] (rev 01)

@@ -2,6 +2,6 @@
 ._*
 *.tar.gz
 *.zip
-evidence/
-src/
-downloads/
+/evidence/
+/src/
+/downloads/

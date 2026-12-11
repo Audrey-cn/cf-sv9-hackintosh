@@ -1,0 +1,6 @@
+total 0
+drwxr-xr-x  2 root root 0 Dec  5 20:34 .
+drwxr-xr-x 78 root root 0 Dec  6  2026 ..
+lrwxrwxrwx  1 root root 0 Dec  6  2026 AC -> ../../devices/platform/ACPI0003:00/power_supply/AC
+lrwxrwxrwx  1 root root 0 Dec  6  2026 BAT1 -> ../../devices/LNXSYSTM:00/LNXSYBUS:00/PNP0C0A:00/power_supply/BAT1
+lrwxrwxrwx  1 root root 0 Dec  6  2026 ucsi-source-psy-USBC000:001 -> ../../devices/platform/USBC000:00/power_supply/ucsi-source-psy-USBC000:001
