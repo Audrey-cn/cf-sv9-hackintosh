@@ -20,7 +20,7 @@
 ---
 
 > [!IMPORTANT]
-> 本仓库 `EFI/OC/config.plist` 中的 **SMBIOS 三码（`SystemSerialNumber`、`MLB`、`SystemUUID`、`ROM`）已全部脱敏置空**。  
+> 本仓库 `EFI/OC/config.plist` 中的 `SystemSerialNumber`、`MLB`、`SystemUUID` 和 `ROM` 均为占位值。
 > 装机前请务必使用 [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) 生成属于你自己的 `MacBookPro16,3` 三码并填入 `PlatformInfo -> Generic`。
 
 ---
@@ -51,7 +51,7 @@
 | **扬声器输出** | ✅ 实测完美 | `AppleALC 1.9.8` (`alcid=28`) | 内置扬声器正常 |
 | **内置阵列麦克风 (DMIC)** | ✅ 实测完美 | 自编译 `IntelSSTDMIC` (`main @ 552b9a8`) | **`DspAlive=Yes`, `OK FW_READY`，合盖唤醒后仍正常，输入滑块同步** |
 | **圆形触摸板** | ✅ 实测完美 | `VoodooI2C 2.9.1` + `VoodooRMI 1.4.3` (`RMII2C`) | 单指防抖 + 双指流畅滚动（已调优圆盘边缘防误触） |
-| **原生 Wi-Fi & 蓝牙** | ✅ 实测完美 | `AirportItlwm 2.3.0` + `IntelBluetoothFirmware` | 系统原生 Wi-Fi 菜单栏，**无需关闭 SIP** |
+| **原生 Wi-Fi & 蓝牙** | ✅ 已核对加载版本 | `AirportItlwm 2.4.0` + `IntelBluetoothFirmware` | 主分支对应 Sequoia 15.6，Sonoma 版本见 v1.7.0 |
 | **有线千兆网口** | ✅ 实测完美 | `IntelMausi 1.0.8` | 即插即用 |
 | **电池管理 & 真 S3 睡眠** | ✅ 实测完美 | `BIOS Setup(1):0x14=0x00` + `SSDT-S3` + `SSDT-GPRW` + `ECEnabler` | **已破除松下 S0ix 封印！** 合盖呼吸灯 + 风扇 0 转；**14 小时纯电池合盖实测仅掉电 4.1%（`~0.29%/h`，约 0.2 W，醒时 29.3°C）**，累计 25 次睡/醒 0 崩溃，开盖 `LID0` 自动唤醒（`2.47s`） |
 | **F 排亮度/调度/音量键** | ✅ 实测完美 | [`Extras/karabiner.json`](Extras/karabiner.json) | `F1/F2` 亮度 · `F3` 调度中心 · `F4/F5/F6` 音量 |
@@ -67,10 +67,11 @@
 ## 🚀 快速使用指南
 
 ### 1. 准备 EFI 与生成三码
-1. 从 [Releases](https://github.com/Audrey-cn/cf-sv9-hackintosh/releases) 下载压缩包或直接克隆本仓库。
+1. **Sequoia 15.6** 使用 [主分支 EFI](EFI/)，已包含 AirportItlwm 2.4.0。**Sonoma 14.7.7** 使用 [v1.7.0 发布包](https://github.com/Audrey-cn/cf-sv9-hackintosh/releases/tag/v1.7.0)，该版本包含 AirportItlwm 2.3.0。
 2. 用 [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) 生成 `MacBookPro16,3` 的三码，填入 `EFI/OC/config.plist` → `PlatformInfo -> Generic`（`MLB`、`ROM`、`SystemSerialNumber`、`SystemUUID`）。
-3. 将 `EFI/` 放入你的 ESP 分区（FAT32），在 BIOS 中关闭 Secure Boot，即可引导 **macOS 14.7.7 Sonoma**。
-   - **升级 / 安装 macOS 15 Sequoia 提示**：其余全部驱动（含自编译 `IntelSSTDMIC`、触摸板、Type-C/HDMI、睡眠）均原生兼容 macOS 15；只需把 `EFI/OC/Kexts/AirportItlwm.kext` 替换为上游 [`laobamac/itlwm`](https://github.com/laobamac/itlwm) 的 **`AirportItlwm-Sequoia v2.4.0-alpha`**，即可继续在 **SIP 开启** 下使用**原生系统 Wi-Fi**（无需 OCLP 根补丁，也无需第三方 `HeliPort`）。
+3. 先备份当前可启动的 EFI。只合并 `EFI/BOOT` 和 `EFI/OC`，保留 ESP 上的其他系统与厂商目录。自定义 Windows 11 启动项默认关闭，路径中的分区 GUID 已置零。如需使用，请先按本机磁盘重建路径。
+
+**2026-12-16 实机核对**　运行环境为 macOS 15.6、OpenCore 1.0.8，已核对启动参数和背光平滑属性。24 个已启用且含可执行文件的内核扩展，其构建 UUID 均与实机加载记录一致。这里保留实机使用的 AirportItlwm 2.4.0，它与[上游 Sequoia alpha 7204c69](https://github.com/laobamac/itlwm/releases/tag/v2.4.0-alpha) 的 RELEASE 二进制哈希不同。HibernationFixup 随包保留，实机配置中未启用。公开配置按 OpenCore 1.0.8 样例补齐 `HibernateSkipsPicker=false` 和 OpenCanopy 的 `HideVerbose=false`，通过同版本 `ocvalidate`。本次未用脱敏配置重启测试。
 
 ### 2. 解锁真·硬件 S3 深度睡眠（合盖呼吸灯 + 风扇停转）
 松下 CF-SV9 出厂 BIOS 默认开启 S0ix（Modern Standby）并隐藏了 DSDT 中的 `_S3` 对象，导致 macOS 报 `kPMPCIUnsupported` 无法真正停风扇。本仓库 EFI 已内置 **`SSDT-S3.aml` + `SSDT-GPRW.aml`（含 `GPRW → XPRW` 重命名屏蔽 `XDCI/XHC` 秒醒）**，你只需配合一次 BIOS 变量修改 + 一次 `pmset` 加固即可彻底解锁真 S3：

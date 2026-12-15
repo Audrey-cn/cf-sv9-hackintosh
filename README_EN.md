@@ -51,7 +51,7 @@
 | **Internal Speakers** | ✅ Working | `AppleALC 1.9.8` (`alcid=28`) | Clean audio output |
 | **Built-in DMIC Array Mic** | ✅ Working | Custom-built `IntelSSTDMIC` (`main @ 552b9a8`) | **`DspAlive=Yes`, `OK FW_READY`, survives S3 sleep/wake, synced input slider** |
 | **Circular Touchpad** | ✅ Working | `VoodooI2C 2.9.1` + `VoodooRMI 1.4.3` (`RMII2C`) | Tuned rim palm rejection — smooth 1-finger & 2-finger scroll |
-| **Native Wi-Fi & Bluetooth** | ✅ Working | `AirportItlwm 2.3.0` + `IntelBluetoothFirmware` | Native macOS Wi-Fi menu, **SIP stays enabled** |
+| **Native Wi-Fi & Bluetooth** | ✅ Loaded versions checked | `AirportItlwm 2.4.0` + `IntelBluetoothFirmware` | Main targets Sequoia 15.6. Use v1.7.0 for Sonoma. |
 | **Gigabit Ethernet** | ✅ Working | `IntelMausi 1.0.8` | Plug and play |
 | **Battery & Hardware S3 Sleep** | ✅ Working | `BIOS Setup(1):0x14=0x00` + `SSDT-S3` + `SSDT-GPRW` + `ECEnabler` | **True hardware S3 unlocked!** Breathing LED, 0 RPM fan; **14h battery lid-closed test drained only 4.1% (`~0.29%/h`, ~0.2 W, 29.3°C on wake)** across 25 sleep/wake cycles, instant `LID0` wake (`2.47s`) |
 | **F-Row Media/Brightness Keys** | ✅ Working | [`Extras/karabiner.json`](Extras/karabiner.json) | `F1/F2` Brightness · `F3` Mission Control · `F4/F5/F6` Volume |
@@ -66,9 +66,11 @@
 
 ## 🚀 Quick Start
 
-1. **Generate SMBIOS**: Use [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) to generate a `MacBookPro16,3` serial and update `EFI/OC/config.plist` (`PlatformInfo -> Generic`).
-2. **Disable Secure Boot** in BIOS and boot OpenCore 1.0.8 into **macOS 14.7.7 Sonoma**.
-   - **macOS 15 Sequoia Note**: All other kexts (including custom-built `IntelSSTDMIC`, `VoodooRMI`, `WhateverGreen`, `AppleALC`) work natively on macOS 15; simply replace `AirportItlwm.kext` with **`AirportItlwm-Sequoia v2.4.0-alpha`** from [`laobamac/itlwm`](https://github.com/laobamac/itlwm) to keep **native macOS Wi-Fi with SIP enabled** (no OCLP root patches or `HeliPort` needed).
+1. For **Sequoia 15.6**, use [EFI on main](EFI/) with AirportItlwm 2.4.0. For **Sonoma 14.7.7**, use the [v1.7.0 release](https://github.com/Audrey-cn/cf-sv9-hackintosh/releases/tag/v1.7.0) with AirportItlwm 2.3.0. Generate your own `MacBookPro16,3` identifiers and update `PlatformInfo → Generic`.
+2. Back up the working EFI first. Merge only `EFI/BOOT` and `EFI/OC`, preserving other operating systems and vendor directories. The custom Windows 11 entry is disabled and its partition GUID is zeroed. Rebuild the path for your disk before enabling it.
+
+   **Hardware check, 2026-12-16.** The CF-SV9 was running macOS 15.6 and OpenCore 1.0.8. We checked boot arguments and backlight smoothing. Build UUIDs matched the running system for all 24 enabled kernel extensions with executables. This snapshot preserves the loaded AirportItlwm 2.4.0 build. Its binary hash differs from the [upstream Sequoia alpha 7204c69 RELEASE build](https://github.com/laobamac/itlwm/releases/tag/v2.4.0-alpha). HibernationFixup is bundled and disabled. The public config adds `HibernateSkipsPicker=false` and OpenCanopy's `HideVerbose=false` from the OpenCore 1.0.8 sample. It passed the matching `ocvalidate` check. We did not reboot with the sanitized configuration.
+
 3. **Unlock True Hardware S3 Sleep** (one-time BIOS variable + `pmset`):
    - In UEFI Shell with `setup_var.efi`, disable S0ix (`Low Power S0 Idle Capability` in `Setup` varstore ID `0x1`, Size `0xC8E`):
      ```text
