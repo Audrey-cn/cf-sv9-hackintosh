@@ -1,3 +1,17 @@
+Panasonic CF-SV9 | License scope
+
+Only Audrey-cn's separable original prose and code in the files explicitly
+listed under MITNC-1.0 in LICENSES.md are offered under LICENSE-MITNC.
+Earlier MIT grants remain unchanged. All unlisted material keeps its
+existing terms. Upstream and third-party works, adaptations of those works,
+separately licensed content and material of uncertain ownership are excluded
+even in listed files. Preserve their original terms and notices.
+
+The EFI, drivers, firmware, configuration files, recovery applications,
+hardware dumps and upstream source trees are outside the MITNC list.
+
+The following MIT text applies only to the material that remains under MIT.
+
 MIT License
 
 Copyright (c) 2026 Audrey-cn

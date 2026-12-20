@@ -11,7 +11,7 @@
 [![SIP](https://img.shields.io/badge/SIP-Enabled-0288D1)](#)
 [![S3 Sleep](https://img.shields.io/badge/Hardware%20S3%20Sleep-Unlocked%20(2.47s%20Wake)-2E7D32)](#quick-start)
 [![Intel SST DMIC](https://img.shields.io/badge/Built--in%20DMIC-Working%20(cAVS%201.8)-7B1FA2)](https://github.com/qqaoshi888/IntelSSTDMIC)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Licenses](https://img.shields.io/badge/Licenses-MITNC_%7C_MIT_%7C_upstream-blue.svg)](LICENSES.md)
 
 [**简体中文**](README.md) · [**English**](README_EN.md) · [**Engineering Notes (ZH)**](docs/engineering-notes.md) · [**Sister Repo: CF-SV1 (11th Gen Tiger Lake)**](https://github.com/Audrey-cn/sv1-hackintosh)
 
@@ -95,6 +95,16 @@ Full step-by-step diagnostics, dead ends, and root-cause analyses are documented
 - **Why `IntelSSTDMIC v1.0.4` stayed silent**: `AppleALC layout-id=28` exposes `AppleHDAEngineInput` with `IOAudioEngineDescription = "DevShortNameIn"` + `"InternalMic"`, while the `v1.0.4` release binary only matched `"DevShortNameIMic"`. Building from upstream `main` (`552b9a8`) unlocked `DevShortNameIn` matching, input gain slider sync, soft-knee limiting, and post-sleep DSP re-arming.
 - **Why `VoodooI2CHID` failed on the circular touchpad**: Synaptics `TM3562-003` (`06CB:CDEA`) uses RMI4-over-I2C-HID (`UsagePage 0xFF00`), requiring `VoodooRMI` (`RMII2C.kext`) + balanced circular-rim palm rejection (`PalmRejectionWidth=12, PalmRejectionHeight=35, MinYDiffThumbDetection=300`).
 - **Critical Panic Avoidances**: Never add `enable-dpcd-max-link-rate-fix` (boot kernel panic on the 1920×1200 eDP panel) or `-vi2c-force-polling` (unnecessary and breaks boot; native GPIO interrupts via `SSDT-GPI0` work cleanly).
+
+---
+
+## Licensing and maintainer position
+
+[MITNC-1.0](LICENSE-MITNC) covers only our separable original work in the [listed guides, engineering notes and post-install scripts](LICENSES.md). EFI, drivers, firmware, configuration files and upstream code keep their licenses. Earlier [MIT](LICENSE) grants remain unchanged.
+
+I support open research and oppose [Anthropic’s December 18, 2026 plan](https://www.anthropic.com/news/expanding-safeguards-ai-research) to restrict LLM pretraining research starting with its next public Opus model while exempting its internal research models.
+
+MITNC excludes Anthropic and other parties defined in [Section 2](LICENSE-MITNC#L23-L79) and does not meet the [OSI Open Source Definition](https://opensource.org/osd). Independent users may choose tools such as Claude Code for their own non-Anthropic purposes, subject to Section 2’s restrictions on sharing covered work.
 
 ---
 

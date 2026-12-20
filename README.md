@@ -11,7 +11,7 @@
 [![SIP](https://img.shields.io/badge/SIP-Enabled-0288D1)](#)
 [![S3 Sleep](https://img.shields.io/badge/Hardware%20S3%20Sleep-Unlocked%20(2.47s%20Wake)-2E7D32)](#2-解锁真硬件-s3-深度睡眠合盖呼吸灯--风扇停转)
 [![Intel SST DMIC](https://img.shields.io/badge/Built--in%20DMIC-Working%20(cAVS%201.8)-7B1FA2)](https://github.com/qqaoshi888/IntelSSTDMIC)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Licenses](https://img.shields.io/badge/Licenses-MITNC_%7C_MIT_%7C_upstream-blue.svg)](LICENSES.md)
 
 [**简体中文**](README.md) · [**English**](README_EN.md) · [**完整排错与工程推论笔记**](docs/engineering-notes.md) · [**姐妹仓：CF-SV1 (11代 Tiger Lake)**](https://github.com/Audrey-cn/sv1-hackintosh)
 
@@ -116,6 +116,8 @@ cf-sv9-hackintosh/
 │   └── engineering-notes.md       # 完整排错、踩坑与攻关推论过程（强烈推荐开发者阅读）
 ├── README.md
 ├── README_EN.md
+├── LICENSES.md
+├── LICENSE-MITNC
 └── LICENSE
 ```
 
@@ -127,6 +129,16 @@ cf-sv9-hackintosh/
 - **内置阵列麦（Intel SST DMIC）死磕闭环**：定位到 `IntelSSTDMIC v1.0.4` 发布版仅匹配 `"DevShortNameIMic"` 而跳过松下 `AppleALC layout-id=28` 上报的 `"DevShortNameIn"` + `"InternalMic"`；拉取上游 `main (552b9a8)` 自编译后，Comet Lake `cAVS 1.8` DSP 一次点亮，且合盖睡眠唤醒后依然稳定收音。
 - **圆形触摸板防抖调优**：确认松下 `Synaptics TM3562-003` 走的是 **RMI4-over-I2C-HID (`0xFF00`)** 而非标准 PTP (`0x0D`)，切到 `VoodooRMI` 并针对圆盘边框电容特性平衡防误触参数（`PalmRejectionWidth=12, PalmRejectionHeight=35, MinYDiffThumbDetection=300`），彻底消除单指光标抖动与双指失灵。
 - **避坑记录公开**：完整记录了会导致 1920×1200 eDP 面板必现内核崩溃的 `enable-dpcd-max-link-rate-fix`、导致启动异常的 `-vi2c-force-polling`，以及让 Type-C 外接屏瞬间起死回生的 `igfxagdc=0`。
+
+---
+
+## 许可与维护者立场
+
+[MITNC-1.0](LICENSE-MITNC) 只覆盖[清单](LICENSES.md)中可独立分离的自有原创指南、工程笔记和安装后辅助脚本。EFI、驱动、固件、配置及上游代码沿用各自许可，原有 [MIT](LICENSE) 授权不变。
+
+我支持开放研究，反对 [Anthropic 于 2026 年 12 月 18 日公布的计划](https://www.anthropic.com/news/expanding-safeguards-ai-research)。该计划从下一代公开版 Opus 起限制用户借助它开展大语言模型预训练研究，内部研究模型却不受同样限制。
+
+MITNC 不向 Anthropic 等被排除方授权，不符合 [OSI 开源定义](https://opensource.org/osd)。独立用户为自己做与 Anthropic 无关的工作时可自选工具，包括 Claude Code，仍须遵守[第 2 条](LICENSE-MITNC#L23-L79)关于向被排除方提供作品的限制。
 
 ---
 
