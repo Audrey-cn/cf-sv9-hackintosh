@@ -1,3 +1,7 @@
+> [!IMPORTANT]
+> **This repository has been merged into [Audrey-cn/beyond-intel-mac](https://github.com/Audrey-cn/beyond-intel-mac)** (see [`machines/cf-sv9-icl`](https://github.com/Audrey-cn/beyond-intel-mac/tree/main/machines/cf-sv9-icl)).
+> This repository is now archived (read-only). Please follow the unified repository for future updates and issues.
+
 <div align="center">
 
 # 🍎 Panasonic Let's Note CF-SV9 Hackintosh
